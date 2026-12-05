@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, AtSign, CheckCircle2, Clock, MapPin, MessageCircle, Moon, Sun } from 'lucide-react'
 import { useApp } from '../context/AppContext'
+import { useDemo } from '../context/DemoStore'
 import { coaches, disciplines, weekSchedule } from '../data/mock'
 import { Button, Field, Logo, Toasts, inputCls } from '../components/ui'
 import { DemoSwitcher } from '../components/AppShell'
@@ -92,7 +93,8 @@ function EditorialHeader() {
 }
 
 function SpartaHero() {
-  const { academy, students } = useApp()
+  const { academy } = useApp()
+  const students = useDemo().e.alumnos.filter((a) => !a.baja)
   const l = academy.landing
   const t = useTone()
   return (
@@ -349,6 +351,7 @@ function SpartaBenefits() {
 
 function SpartaCta() {
   const { academy, notify } = useApp()
+  const { agregarInteresado } = useDemo()
   const t = useTone()
   const [sent, setSent] = useState(false)
   const [form, setForm] = useState({ nombre: '', whatsapp: '', disciplina: 'Muay Thai' })
@@ -388,7 +391,8 @@ function SpartaCta() {
             onSubmit={(e) => {
               e.preventDefault()
               setSent(true)
-              notify('Solicitud de clase enviada')
+              agregarInteresado({ nombre: form.nombre.trim(), celular: form.whatsapp, disciplina: form.disciplina, origen: 'Página web' })
+              notify('Listo: la academia ya te ve en «Interesados»')
             }}
           >
             <Field label="Nombre" inverted={t.dark}>
@@ -484,6 +488,7 @@ const darkInput =
 
 function Cta({ dark }: { dark?: boolean }) {
   const { academy, notify } = useApp()
+  const { agregarInteresado } = useDemo()
   const [sent, setSent] = useState(false)
   const [form, setForm] = useState({ nombre: '', whatsapp: '', disciplina: 'Muay Thai' })
   const l = academy.landing
@@ -537,7 +542,8 @@ function Cta({ dark }: { dark?: boolean }) {
             onSubmit={(e) => {
               e.preventDefault()
               setSent(true)
-              notify('Solicitud de clase enviada')
+              agregarInteresado({ nombre: form.nombre.trim(), celular: form.whatsapp, disciplina: form.disciplina, origen: 'Página web' })
+              notify('Listo: la academia ya te ve en «Interesados»')
             }}
           >
             <Field label="Nombre" inverted={dark}>
@@ -625,7 +631,8 @@ function Footer({ dark }: { dark?: boolean }) {
 }
 
 function EditorialHero() {
-  const { academy, students } = useApp()
+  const { academy } = useApp()
+  const students = useDemo().e.alumnos.filter((a) => !a.baja)
   const l = academy.landing
 
   if (l.layout === 'immersive') {

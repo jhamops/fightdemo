@@ -282,6 +282,7 @@ export const weekSchedule: { day: string; classes: ScheduleClass[] }[] = [
     day: 'Martes',
     classes: [
       { time: '07:00', discipline: 'Muay Thai', coach: 'Omar Pecho', capacity: 20, enrolled: 9 },
+      { time: '17:00', discipline: 'Kids', coach: 'Jorge Salazar', capacity: 14, enrolled: 10 },
       { time: '18:00', discipline: 'Boxeo', coach: 'Jorge Salazar', capacity: 16, enrolled: 13 },
       { time: '19:30', discipline: 'MMA', coach: 'Renzo Paredes', capacity: 16, enrolled: 15 },
     ],
@@ -299,6 +300,7 @@ export const weekSchedule: { day: string; classes: ScheduleClass[] }[] = [
     day: 'Jueves',
     classes: [
       { time: '07:00', discipline: 'Boxeo', coach: 'Jorge Salazar', capacity: 16, enrolled: 8 },
+      { time: '17:00', discipline: 'Kids', coach: 'Jorge Salazar', capacity: 14, enrolled: 9 },
       { time: '18:00', discipline: 'Boxeo', coach: 'Jorge Salazar', capacity: 16, enrolled: 14 },
       { time: '19:30', discipline: 'MMA', coach: 'Renzo Paredes', capacity: 16, enrolled: 13 },
     ],

@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react'
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react'
-import { X } from 'lucide-react'
+import { MessageCircle, X } from 'lucide-react'
+import { enlaceWhatsApp } from '../data/domain'
 import { useApp } from '../context/AppContext'
 
 // ---------- Logo ----------
@@ -57,16 +59,8 @@ export function Button({
 
 // ---------- Card ----------
 
-export function Card({ className = '', ...props }: HTMLAttributes<HTMLDivElement>) {
-  const { academy } = useApp()
-  const shadow = academy.cardStyle === 'rounded' ? 'card-lift' : ''
-  return (
-    <div
-      {...props}
-      className={`border border-border bg-surface ${shadow} ${className}`}
-      style={{ borderRadius: 'var(--a-radius)' }}
-    />
-  )
+export function Card({ className = '', style, ...props }: HTMLAttributes<HTMLDivElement>) {
+  return <div {...props} className={`border border-border bg-surface shadow-sm ${className}`} style={{ borderRadius: 'var(--a-radius)', ...style }} />
 }
 
 // ---------- Badge ----------
@@ -82,7 +76,7 @@ export function Badge({ tone = 'neutral', children }: { tone?: BadgeTone; childr
     primary: 'bg-primary/12 text-primary border-primary/25',
   }
   return (
-    <span className={`inline-flex items-center gap-1 border px-2 py-0.5 text-[11px] font-semibold ${tones[tone]}`} style={{ borderRadius: 999 }}>
+    <span className={`inline-flex items-center gap-1 whitespace-nowrap border px-2.5 py-0.5 text-xs font-semibold ${tones[tone]}`} style={{ borderRadius: 999 }}>
       {children}
     </span>
   )
@@ -91,12 +85,31 @@ export function Badge({ tone = 'neutral', children }: { tone?: BadgeTone; childr
 // ---------- Avatar ----------
 
 export function Avatar({ src, name, size = 'md' }: { src: string; name: string; size?: 'sm' | 'md' | 'lg' | 'xl' }) {
-  const dims = { sm: 'h-8 w-8', md: 'h-10 w-10', lg: 'h-14 w-14', xl: 'h-24 w-24' }[size]
+  const dims = { sm: 'h-8 w-8 text-[11px]', md: 'h-10 w-10 text-sm', lg: 'h-14 w-14 text-lg', xl: 'h-24 w-24 text-3xl' }[size]
+  const [fallo, setFallo] = useState(false)
+  if (!src || fallo) {
+    const ini = name
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0])
+      .join('')
+      .toUpperCase()
+    return (
+      <span
+        aria-label={name}
+        className={`${dims} inline-flex shrink-0 items-center justify-center rounded-full border border-border bg-primary/12 font-display font-bold text-primary`}
+      >
+        {ini}
+      </span>
+    )
+  }
   return (
     <img
       src={src}
       alt={name}
       loading="lazy"
+      onError={() => setFallo(true)}
       className={`${dims} shrink-0 rounded-full border border-border bg-surface2 object-cover`}
     />
   )
@@ -146,6 +159,12 @@ export function StatCard({ label, value, hint, icon }: { label: string; value: s
 // ---------- Modal ----------
 
 export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
+  useEffect(() => {
+    if (!open) return
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [open, onClose])
   if (!open) return null
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-6" role="dialog" aria-modal="true">
@@ -190,7 +209,7 @@ export function Field({ label, children, inverted }: { label: string; children: 
 }
 
 export const inputCls =
-  'w-full border border-border bg-surface2 px-3 py-2.5 text-sm text-text outline-none transition-colors placeholder:text-muted focus:border-primary focus-visible:outline-none'
+  'w-full min-h-11 border border-border bg-surface2 px-3 py-2.5 text-[15px] text-text outline-none transition-colors placeholder:text-muted focus:border-primary focus-visible:outline-none'
 
 // ---------- Toasts ----------
 
@@ -207,6 +226,96 @@ export function Toasts() {
           {t.message}
         </div>
       ))}
+    </div>
+  )
+}
+
+// ---------- WhatsApp ----------
+
+/**
+ * Abre el chat con el mensaje ya escrito (gratis, con el WhatsApp de siempre). Con la API de
+ * WhatsApp Business saldría solo; la demo muestra las dos formas en «Mensajes».
+ */
+export function BotonWhatsApp({
+  celular,
+  texto,
+  onEnviado,
+  label = 'WhatsApp',
+  className = '',
+  grande,
+}: {
+  celular: string
+  texto: string
+  onEnviado?: () => void
+  label?: string
+  className?: string
+  grande?: boolean
+}) {
+  return (
+    <a
+      href={enlaceWhatsApp(celular, texto)}
+      target="_blank"
+      rel="noreferrer"
+      onClick={() => onEnviado?.()}
+      className={`inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 border border-emerald-600/30 bg-emerald-600/10 font-semibold text-emerald-700 transition-colors hover:bg-emerald-600/20 ${grande ? 'min-h-12 px-5 text-base' : 'min-h-10 px-3 text-sm'} ${className}`}
+      style={{ borderRadius: 'var(--a-radius)' }}
+    >
+      <MessageCircle size={grande ? 19 : 16} />
+      {label}
+    </a>
+  )
+}
+
+// ---------- Chips de filtro ----------
+
+export function Chips<T extends string>({
+  value,
+  onChange,
+  options,
+}: {
+  value: T
+  onChange: (v: T) => void
+  options: { id: T; label: string; count?: number }[]
+}) {
+  return (
+    <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+      {options.map((o) => (
+        <button
+          key={o.id}
+          onClick={() => onChange(o.id)}
+          className={`min-h-10 shrink-0 cursor-pointer border px-3.5 text-sm font-semibold transition-colors ${
+            value === o.id ? 'border-primary bg-primary text-onprimary' : 'border-border bg-surface text-text hover:border-muted'
+          }`}
+          style={{ borderRadius: 999 }}
+        >
+          {o.label}
+          {o.count !== undefined && <span className={`ml-1.5 ${value === o.id ? 'opacity-80' : 'text-muted'}`}>{o.count}</span>}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+// ---------- Aviso de demo ----------
+
+export function NotaDemo({ children }: { children: ReactNode }) {
+  return (
+    <p className="mt-3 border-l-2 border-gold bg-gold/8 px-3 py-2 text-xs leading-relaxed text-ink-700" style={{ borderRadius: 4 }}>
+      {children}
+    </p>
+  )
+}
+
+// ---------- Título de página ----------
+
+export function PageTitle({ title, subtitle, action }: { title: string; subtitle?: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <div className="min-w-0">
+        <h1 className="display-md text-text">{title}</h1>
+        {subtitle && <p className="mt-1 text-[15px] text-muted">{subtitle}</p>}
+      </div>
+      {action}
     </div>
   )
 }

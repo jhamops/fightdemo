@@ -2,8 +2,6 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { academies } from '../config/academies'
 import type { AcademyConfig, CardStyle, NavigationKind, Role } from '../config/types'
-import { payments as seedPayments, students as seedStudents } from '../data/mock'
-import type { Payment, Student } from '../data/mock'
 
 export interface BrandingOverrides {
   primary: string
@@ -29,10 +27,6 @@ interface AppState {
   role: Role | null
   login: (role: Role) => void
   logout: () => void
-  students: Student[]
-  addStudent: (st: Student) => void
-  payments: Payment[]
-  addPayment: (p: Payment) => void
   toasts: Toast[]
   notify: (message: string, kind?: Toast['kind']) => void
 }
@@ -50,8 +44,6 @@ const Ctx = createContext<AppState | null>(null)
 export function AppProvider({ children }: { children: ReactNode }) {
   const [academyId, setAcademyId] = useState(() => sessionStorage.getItem('academy') || 'sparta')
   const [role, setRoleState] = useState<Role | null>(() => (sessionStorage.getItem('role') as Role) || null)
-  const [students, setStudents] = useState<Student[]>(seedStudents)
-  const [payments, setPayments] = useState<Payment[]>(seedPayments)
   const [toasts, setToasts] = useState<Toast[]>([])
   const [overridesByAcademy, setOverridesByAcademy] = useState<Record<string, BrandingOverrides>>(() => {
     try {
@@ -126,9 +118,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     sessionStorage.setItem('branding-v3', JSON.stringify(overridesByAcademy))
   }, [overridesByAcademy])
 
-  const notify = (message: string, kind: Toast['kind'] = 'success') => {    const id = Date.now()
+  const notify = (message: string, kind: Toast['kind'] = 'success') => {
+    const id = Date.now() + Math.random()
     setToasts((t) => [...t, { id, message, kind }])
-    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 3200)
+    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 4200)
   }
 
   const value: AppState = {
@@ -151,10 +144,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       sessionStorage.removeItem('role')
       setRoleState(null)
     },
-    students,
-    addStudent: (st) => setStudents((arr) => [st, ...arr]),
-    payments,
-    addPayment: (p) => setPayments((arr) => [p, ...arr]),
     toasts,
     notify,
   }

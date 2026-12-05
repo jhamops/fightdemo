@@ -2,6 +2,20 @@ export type NavigationKind = 'left' | 'right' | 'top'
 export type CardStyle = 'sharp' | 'rounded'
 export type Role = 'admin' | 'student'
 
+export type ModuleId =
+  | 'dashboard'
+  | 'checkin'
+  | 'cobrar'
+  | 'caja'
+  | 'students'
+  | 'leads'
+  | 'messages'
+  | 'shop'
+  | 'numbers'
+  | 'memberships'
+  | 'schedule'
+  | 'branding'
+
 export interface AcademyColors {
   bg: string
   surface: string
@@ -64,6 +78,6 @@ export interface AcademyConfig {
     checkIn: string
     coach: string
   }
-  enabledModules: ('dashboard' | 'students' | 'memberships' | 'payments' | 'checkin' | 'schedule' | 'branding')[]
+  enabledModules: ModuleId[]
   landing: AcademyLanding
 }

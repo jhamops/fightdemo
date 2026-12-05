@@ -1,55 +1,76 @@
 import { useApp } from '../../context/AppContext'
-import { weekSchedule } from '../../data/mock'
-import { Card, SectionTitle } from '../../components/ui'
+import { useDemo } from '../../context/DemoStore'
+import { HORARIO } from '../../data/seed'
+import { COACH_PAGO_POR_CLASE, DIAS_SEMANA, diaLocal, indiceDelDia, soles, sumarDias } from '../../data/domain'
+import { Card, PageTitle } from '../../components/ui'
 
-const discColor: Record<string, string> = {
-  MMA: 'border-l-red-500',
-  'Muay Thai': 'border-l-amber-500',
-  Boxeo: 'border-l-sky-500',
-  BJJ: 'border-l-emerald-500',
-}
+const COLOR: Record<string, string> = { MMA: '#dc2626', 'Muay Thai': '#d97706', Boxeo: '#0284c7', BJJ: '#059669', Kids: '#7c3aed' }
+const colorDe = (d: string) => COLOR[Object.keys(COLOR).find((k) => d.startsWith(k)) ?? ''] ?? '#64748b'
 
 export default function Schedule() {
   const { academy } = useApp()
-  const todayIdx = (new Date().getDay() + 6) % 7
+  const { e, ahora } = useDemo()
+  const hoy = indiceDelDia(ahora)
+  const lunes = sumarDias(ahora, -hoy)
+  const porCoach = new Map<string, number>()
+  HORARIO.flat().forEach((c) => porCoach.set(c.coach, (porCoach.get(c.coach) ?? 0) + 1))
 
   return (
-    <div className="anim-fade-up">
-      <SectionTitle title="Horarios" subtitle="Programación semanal de clases" />
-      <div className="stagger grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {weekSchedule.map((d, di) => {
-          const isToday = di === Math.min(todayIdx, weekSchedule.length - 1)
+    <div className="anim-fade-up space-y-6">
+      <PageTitle title="Horarios" subtitle="La semana. Las reservas de hoy y mañana vienen de la app del alumno." />
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {DIAS_SEMANA.slice(0, 6).map((dia, i) => {
+          const fecha = diaLocal(sumarDias(lunes, i))
           return (
-            <Card key={d.day} className={`p-5 ${isToday ? 'border-primary/60' : ''}`}>
+            <Card key={dia} className={`p-5 ${i === hoy ? 'border-2 border-primary' : ''}`}>
               <div className="mb-4 flex items-center justify-between">
-                <h3 className="font-display text-lg font-bold text-text uppercase">{d.day}</h3>
-                {isToday && <span className="bg-primary px-2 py-0.5 text-[10px] font-black tracking-widest text-onprimary uppercase" style={{ borderRadius: 999 }}>Hoy</span>}
+                <h3 className="display-sm text-text">{dia}</h3>
+                {i === hoy && (
+                  <span className="bg-primary px-2.5 py-0.5 text-xs font-black tracking-widest text-onprimary uppercase" style={{ borderRadius: 999 }}>
+                    Hoy
+                  </span>
+                )}
               </div>
-              <ul className="space-y-3">
-                {d.classes.map((c, i) => (
-                  <li
-                    key={i}
-                    className={`border-l-4 bg-surface2 p-3 ${discColor[c.discipline] ?? 'border-l-muted'}`}
-                    style={{ borderRadius: 4 }}
-                  >
-                    <div className="flex items-baseline justify-between">
-                      <span className="font-mono text-sm font-bold text-text">{c.time}</span>
-                      <span className="text-[11px] text-muted">{c.enrolled}/{c.capacity} inscritos</span>
-                    </div>
-                    <div className="mt-0.5 text-sm font-semibold text-text">{c.discipline}</div>
-                    <div className="text-xs text-muted">
-                      {academy.terminology.coach} {c.coach}
-                    </div>
-                    <div className="mt-2 h-1 w-full overflow-hidden bg-bg" style={{ borderRadius: 99 }}>
-                      <div className="h-full bg-primary" style={{ width: `${(c.enrolled / c.capacity) * 100}%` }} />
-                    </div>
-                  </li>
-                ))}
+              <ul className="space-y-2.5">
+                {HORARIO[i].map((c) => {
+                  const reservas = e.reservas.filter((r) => r.dia === fecha && r.hora === c.hora).length
+                  const conReservas = i === hoy || i === (hoy + 1) % 7
+                  return (
+                    <li key={c.hora + c.disciplina} className="border-l-4 bg-surface2 p-3" style={{ borderRadius: 4, borderLeftColor: colorDe(c.disciplina) }}>
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="font-mono text-[15px] font-bold text-text">{c.hora}</span>
+                        <span className="text-sm text-muted">{conReservas ? `${reservas}/${c.aforo} reservas` : `aforo ${c.aforo}`}</span>
+                      </div>
+                      <div className="mt-0.5 font-semibold text-text">{c.disciplina}</div>
+                      <div className="text-sm text-muted">
+                        {academy.terminology.coach} {c.coach}
+                      </div>
+                      {conReservas && (
+                        <div className="mt-2 h-1.5 w-full overflow-hidden bg-bg" style={{ borderRadius: 99 }}>
+                          <div className="h-full" style={{ width: `${(reservas / c.aforo) * 100}%`, background: colorDe(c.disciplina) }} />
+                        </div>
+                      )}
+                    </li>
+                  )
+                })}
               </ul>
             </Card>
           )
         })}
       </div>
+      <Card className="p-5">
+        <h2 className="display-sm text-text">Clases por {academy.terminology.coach.toLowerCase()} a la semana</h2>
+        <ul className="mt-3 grid gap-2 text-[15px] sm:grid-cols-2">
+          {[...porCoach.entries()].map(([c, n]) => (
+            <li key={c} className="flex justify-between border-b border-border py-1.5">
+              <span className="text-text">{c}</span>
+              <span className="text-muted">
+                {n} clases · {soles(n * COACH_PAGO_POR_CLASE)} por semana
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Card>
     </div>
   )
 }

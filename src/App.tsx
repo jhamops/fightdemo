@@ -1,18 +1,24 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import type { ReactNode } from 'react'
 import { AppProvider, useApp } from './context/AppContext'
+import { DemoStoreProvider } from './context/DemoStore'
 import AppShell from './components/AppShell'
 import Landing from './pages/Landing'
 import Login from './pages/Login'
 import Dashboard from './pages/admin/Dashboard'
-import Students from './pages/admin/Students'
-import StudentProfile from './pages/admin/StudentProfile'
+import Recepcion from './pages/admin/Recepcion'
+import Cobrar from './pages/admin/Cobrar'
+import Caja from './pages/admin/Caja'
+import Alumnos from './pages/admin/Alumnos'
+import FichaAlumno from './pages/admin/FichaAlumno'
+import Interesados from './pages/admin/Interesados'
+import Mensajes from './pages/admin/Mensajes'
+import Tienda from './pages/admin/Tienda'
+import Numeros from './pages/admin/Numeros'
 import Memberships from './pages/admin/Memberships'
-import Payments from './pages/admin/Payments'
-import CheckIn from './pages/admin/CheckIn'
 import Schedule from './pages/admin/Schedule'
 import Branding from './pages/admin/Branding'
 import StudentHome from './pages/StudentHome'
-import type { ReactNode } from 'react'
 
 function RequireRole({ role, children }: { role: 'admin' | 'student'; children: ReactNode }) {
   const { role: current } = useApp()
@@ -23,38 +29,49 @@ function RequireRole({ role, children }: { role: 'admin' | 'student'; children: 
 export default function App() {
   return (
     <AppProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Landing />} />
-          <Route path="/login" element={<Login />} />
-          <Route
-            path="/panel"
-            element={
-              <RequireRole role="admin">
-                <AppShell />
-              </RequireRole>
-            }
-          >
-            <Route index element={<Dashboard />} />
-            <Route path="alumnos" element={<Students />} />
-            <Route path="alumnos/:id" element={<StudentProfile />} />
-            <Route path="membresias" element={<Memberships />} />
-            <Route path="pagos" element={<Payments />} />
-            <Route path="asistencia" element={<CheckIn />} />
-            <Route path="horarios" element={<Schedule />} />
-            <Route path="identidad" element={<Branding />} />
-          </Route>
-          <Route
-            path="/mi"
-            element={
-              <RequireRole role="student">
-                <StudentHome />
-              </RequireRole>
-            }
-          />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </BrowserRouter>
+      <DemoStoreProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Landing />} />
+            <Route path="/login" element={<Login />} />
+            <Route
+              path="/panel"
+              element={
+                <RequireRole role="admin">
+                  <AppShell />
+                </RequireRole>
+              }
+            >
+              <Route index element={<Dashboard />} />
+              <Route path="recepcion" element={<Recepcion />} />
+              <Route path="cobrar" element={<Cobrar />} />
+              <Route path="caja" element={<Caja />} />
+              <Route path="alumnos" element={<Alumnos />} />
+              <Route path="alumnos/:id" element={<FichaAlumno />} />
+              <Route path="interesados" element={<Interesados />} />
+              <Route path="mensajes" element={<Mensajes />} />
+              <Route path="tienda" element={<Tienda />} />
+              <Route path="numeros" element={<Numeros />} />
+              <Route path="planes" element={<Memberships />} />
+              <Route path="horarios" element={<Schedule />} />
+              <Route path="identidad" element={<Branding />} />
+              {/* rutas de la versión anterior de la demo */}
+              <Route path="asistencia" element={<Navigate to="/panel/recepcion" replace />} />
+              <Route path="pagos" element={<Navigate to="/panel/caja" replace />} />
+              <Route path="membresias" element={<Navigate to="/panel/planes" replace />} />
+            </Route>
+            <Route
+              path="/mi"
+              element={
+                <RequireRole role="student">
+                  <StudentHome />
+                </RequireRole>
+              }
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </DemoStoreProvider>
     </AppProvider>
   )
 }
