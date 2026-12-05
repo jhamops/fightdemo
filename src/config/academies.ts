@@ -119,7 +119,8 @@ export const bulls: AcademyConfig = {
   enabledModules: ['dashboard', 'checkin', 'cobrar', 'students', 'leads', 'inbox', 'caja', 'messages', 'numbers', 'shop', 'schedule', 'memberships', 'branding'],
   landing: {
     layout: 'immersive',
-    heroImage: '/bulls-gym.webp',
+    heroImage: '/bulls-portada.webp',
+    heroIsPoster: true,
     tagline: 'Fight Club · Huancayo',
     heroTitle: ['ENTRENA DURO,', 'PELEA INTELIGENTE'],
     heroText: 'Brazilian Jiu-Jitsu, Kickboxing, Boxeo, Muay Thai y MMA. Tu primera clase es gratis.',

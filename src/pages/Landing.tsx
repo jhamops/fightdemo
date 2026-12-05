@@ -641,15 +641,28 @@ function EditorialHero() {
   if (l.layout === 'immersive') {
     return (
       <section className="relative flex min-h-[86svh] items-end overflow-hidden bg-brand-800">
-        <img
-          src={l.heroImage}
-          alt={`El local de ${academy.name}: tatami, ring y sacos pesados`}
-          className="absolute inset-0 h-full w-full object-cover"
-          style={{ objectPosition: 'center 35%' }}
-        />
+        {l.heroIsPoster ? (
+          // un afiche lleva su propio texto: de fondo va desenfocado y entero a un lado
+          <img src={l.heroImage} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-45 blur-2xl" />
+        ) : (
+          <img
+            src={l.heroImage}
+            alt={`${academy.name}`}
+            className="absolute inset-0 h-full w-full object-cover"
+            style={{ objectPosition: 'center 35%' }}
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/65 to-black/25" />
-        <div className="relative mx-auto grid w-full max-w-7xl items-end gap-8 px-4 pt-24 pb-14 md:grid-cols-[1fr_auto] md:px-8 md:pb-20">
-          <div>
+        <div className="relative mx-auto grid w-full max-w-7xl items-center gap-8 px-4 pt-10 pb-14 md:grid-cols-[1fr_auto] md:px-8 md:pt-24 md:pb-20">
+          {l.heroIsPoster && (
+            <img
+              src={l.heroImage}
+              alt={`Portada de ${academy.name}`}
+              className="w-full max-w-md justify-self-center shadow-2xl md:order-2 md:w-[440px] lg:w-[500px]"
+              style={{ borderRadius: 'var(--a-radius)' }}
+            />
+          )}
+          <div className="md:order-1">
             <p className="eyebrow mb-4 inline-flex items-center gap-3 text-accent">
               <span className="h-[3px] w-10 bg-accent" aria-hidden />
               {l.tagline}
@@ -676,7 +689,7 @@ function EditorialHero() {
               <span className="text-accent">{students.length}</span> {academy.terminology.students.toLowerCase()} entrenan aquí
             </p>
           </div>
-          {academy.logoMarkOnDark && (
+          {!l.heroIsPoster && academy.logoMarkOnDark && (
             <img src={academy.logoMarkOnDark} alt="" aria-hidden className="hidden w-52 drop-shadow-2xl md:block lg:w-64" />
           )}
         </div>

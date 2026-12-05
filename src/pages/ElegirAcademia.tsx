@@ -50,7 +50,7 @@ function Tarjeta({ a }: { a: AcademyConfig }) {
   return (
     <article className="overflow-hidden" style={{ background: c.brand800, borderRadius: 16, border: `1px solid rgba(255,255,255,0.12)` }}>
       <div className="relative h-44 sm:h-52">
-        <img src={a.landing.heroImage} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: 'center 30%' }} />
+        <img src={a.landing.heroImage} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: a.landing.heroIsPoster ? 'center 18%' : 'center 30%' }} />
         <div className="absolute inset-0" style={{ background: `linear-gradient(to top, ${c.brand800} 5%, rgba(0,0,0,0.35))` }} />
         <div className="absolute inset-x-0 bottom-0 flex items-end gap-3 p-4">
           {marca ? (

@@ -36,6 +36,8 @@ export interface AcademyColors {
 export interface AcademyLanding {
   layout: 'immersive' | 'editorial'
   heroImage: string
+  /** la portada es un afiche (con su propio texto): se muestra entera, no de fondo */
+  heroIsPoster?: boolean
   tagline: string
   heroTitle: [string, string] // dos líneas del titular
   /** frase bajo el titular (si falta, una genérica con las disciplinas) */
