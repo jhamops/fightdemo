@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react'
+import type { ButtonHTMLAttributes, CSSProperties, HTMLAttributes, ReactNode } from 'react'
 import { Lightbulb, MessageCircle, X } from 'lucide-react'
 import { enlaceWhatsApp } from '../data/domain'
 import { useApp } from '../context/AppContext'
@@ -11,10 +11,10 @@ export function Logo({ size = 'md', onDark = false }: { size?: 'sm' | 'md' | 'lg
   const dims = size === 'lg' ? 'h-12 w-12 text-lg' : size === 'sm' ? 'h-8 w-8 text-xs' : 'h-10 w-10 text-sm'
   return (
     <div className="flex items-center gap-3">
-      {onDark ? (
+      {(onDark ? academy.logoMarkOnDark : academy.logoMark) ? (
+        <img src={onDark ? academy.logoMarkOnDark : academy.logoMark} alt={academy.name} className={`${dims} shrink-0 object-contain`} />
+      ) : onDark ? (
         <span className="block h-7 w-7 shrink-0 rounded-sm bg-accent" aria-hidden />
-      ) : academy.logoMark ? (
-        <img src={academy.logoMark} alt={academy.name} className={`${dims} shrink-0 object-contain`} />
       ) : (
         <div
           className={`${dims} flex items-center justify-center bg-accent font-display font-semibold text-onprimary`}
@@ -31,6 +31,25 @@ export function Logo({ size = 'md', onDark = false }: { size?: 'sm' | 'md' | 'lg
       </div>
     </div>
   )
+}
+
+/**
+ * Pinta un bloque (barra de arriba, pie) sobre el color oscuro de la marca:
+ * redefine las variables solo ahí adentro, así lo de adentro sigue usando
+ * text-text, text-muted, bg-surface… y se lee sobre negro o azul noche.
+ */
+export function varsOscuras(c: { brand800: string; accent: string }): CSSProperties {
+  return {
+    ['--a-bg' as string]: c.brand800,
+    ['--a-surface' as string]: `color-mix(in srgb, ${c.brand800} 88%, white)`,
+    ['--a-surface-2' as string]: 'rgba(255,255,255,0.09)',
+    ['--a-border' as string]: 'rgba(255,255,255,0.14)',
+    ['--a-text' as string]: '#FFFFFF',
+    ['--a-ink-700' as string]: '#E4E0D8',
+    ['--a-muted' as string]: '#B3AEA5',
+    ['--a-gold' as string]: c.accent,
+    color: '#FFFFFF',
+  }
 }
 
 // ---------- Botón ----------

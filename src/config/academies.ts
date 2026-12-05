@@ -1,8 +1,5 @@
 import type { AcademyConfig } from './types'
 
-const img = (id: string, w = 1600) =>
-  `https://images.unsplash.com/${id}?q=80&w=${w}&auto=format&fit=crop`
-
 /**
  * SPARTA FIGHT LAB — Huancayo. Identidad azul marino (no azul corporativo
  * genérico). Tokens del design system: brand-800 chrome, brand-600 acción,
@@ -74,31 +71,35 @@ export const sparta: AcademyConfig = {
 }
 
 /**
- * BULLS FC — misma plataforma, identidad totalmente distinta:
- * claro, rojo escarlata, topbar, esquinas redondeadas, Barlow Condensed.
+ * BULLS FIGHT CLUB — Huancayo. Identidad sacada de su logo y de su local:
+ * el toro rojo sobre negro, los cuernos y las franjas de los sacos en dorado,
+ * paredes blancas y tatami negro. Panel claro (se lee en el mostrador) con la
+ * barra de arriba negra; la web abre con la foto del local.
  */
 export const bulls: AcademyConfig = {
   id: 'bulls',
   name: 'Bulls Fight Club',
-  shortName: 'BULLS FC',
+  shortName: 'BULLS',
   slug: 'bulls',
-  tagline: 'Fight Club · Lima Norte',
+  tagline: 'Fight Club · Huancayo',
   logoInitials: 'BF',
-  favicon: '/favicon.svg',
+  logoMark: '/bulls-logo.webp',
+  logoMarkOnDark: '/bulls-logo.webp',
+  favicon: '/bulls-logo.webp',
   colors: {
-    bg: '#f6f4f0',
-    surface: '#ffffff',
-    surface2: '#efece6',
-    border: '#e2ddd4',
-    text: '#17150f',
-    muted: '#6f6a5e',
-    ink700: '#3d3a32',
-    primary: '#d3171f',
-    primaryHover: '#b01219',
-    onPrimary: '#ffffff',
-    accent: '#17150f',
-    gold: '#9C7A3C',
-    brand800: '#17150f',
+    bg: '#F1F0ED', // pared blanca
+    surface: '#FFFFFF',
+    surface2: '#E9E7E3',
+    border: '#DCD8D1',
+    text: '#161614', // negro del logo
+    muted: '#5D5952',
+    ink700: '#363430',
+    primary: '#E40D1D', // rojo del toro
+    primaryHover: '#C10A18',
+    onPrimary: '#FFFFFF',
+    accent: '#C9A45C', // dorado de los sacos (sobre negro)
+    gold: '#94742F', // el mismo dorado, más hondo para leerse sobre claro
+    brand800: '#161614',
   },
   typography: {
     display: "'Barlow Condensed', sans-serif",
@@ -117,24 +118,25 @@ export const bulls: AcademyConfig = {
   },
   enabledModules: ['dashboard', 'checkin', 'cobrar', 'students', 'leads', 'inbox', 'caja', 'messages', 'numbers', 'shop', 'schedule', 'memberships', 'branding'],
   landing: {
-    layout: 'editorial',
-    heroImage: img('photo-1517438322307-e67111335449', 1600),
-    tagline: 'El club donde nacen los campeones',
+    layout: 'immersive',
+    heroImage: '/bulls-gym.webp',
+    tagline: 'Fight Club · Huancayo',
     heroTitle: ['ENTRENA DURO,', 'PELEA INTELIGENTE'],
+    heroText: 'Brazilian Jiu-Jitsu, Kickboxing, Boxeo, Muay Thai y MMA. Tu primera clase es gratis.',
     ctaPrimary: 'ÚNETE AL CLUB',
-    ctaSecondary: 'CONOCE LAS CLASES',
+    ctaSecondary: 'VER HORARIOS',
     disciplinesTitle: 'Nuestras clases',
     benefits: [
-      { title: 'Ambiente familiar', text: 'Un club de barrio con estándares profesionales. Todos son bienvenidos.' },
-      { title: 'Planes accesibles', text: 'Membresías pensadas para que entrenar nunca sea un lujo.' },
-      { title: 'Horarios flexibles', text: 'Clases de mañana, tarde y noche, seis días a la semana.' },
+      { title: 'Ring y sacos de verdad', text: 'Ring completo, tatami y una fila de sacos pesados. Entrenas como pelea un profesional.' },
+      { title: 'Todas las artes en un club', text: 'BJJ, Kickboxing, Boxeo, Muay Thai y MMA con el mismo plan.' },
+      { title: 'Horarios para el que trabaja', text: 'Clases de mañana, tarde y noche, seis días a la semana.' },
       { title: 'Equipo competidor', text: 'Programa de competencia con acompañamiento en cada evento.' },
     ],
     ctaTitle: 'Tu primera clase es gratis',
     ctaSubtitle: 'Escríbenos y separa tu clase de prueba esta misma semana. Sin compromiso.',
-    address: 'Jr. Los Toros 121, Los Olivos, Lima',
+    address: 'Huancayo, Junín',
     whatsapp: '+51 912 345 678',
-    instagram: '@bullsfc.lima',
+    instagram: 'Bulls Fight Club en Facebook',
     footerHours: 'Lun – Sáb · 7:00 AM – 9:30 PM',
   },
 }

@@ -4,6 +4,7 @@ import { AppProvider, useApp } from './context/AppContext'
 import { DemoStoreProvider } from './context/DemoStore'
 import AppShell from './components/AppShell'
 import Landing from './pages/Landing'
+import ElegirAcademia from './pages/ElegirAcademia'
 import Login from './pages/Login'
 import Dashboard from './pages/admin/Dashboard'
 import Recepcion from './pages/admin/Recepcion'
@@ -22,9 +23,21 @@ import Branding from './pages/admin/Branding'
 import StudentHome from './pages/StudentHome'
 
 function RequireRole({ role, children }: { role: 'admin' | 'student'; children: ReactNode }) {
-  const { role: current } = useApp()
+  const { role: current, elegida } = useApp()
+  if (!elegida) return <Navigate to="/" replace />
   if (current !== role) return <Navigate to="/login" replace />
   return <>{children}</>
+}
+
+/** Sin academia elegida, la portada es la pantalla para elegir. */
+function Portada() {
+  const { elegida } = useApp()
+  return elegida ? <Landing /> : <ElegirAcademia />
+}
+
+function ConAcademia({ children }: { children: ReactNode }) {
+  const { elegida } = useApp()
+  return elegida ? <>{children}</> : <Navigate to="/" replace />
 }
 
 export default function App() {
@@ -33,8 +46,15 @@ export default function App() {
       <DemoStoreProvider>
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<Landing />} />
-            <Route path="/login" element={<Login />} />
+            <Route path="/" element={<Portada />} />
+            <Route
+              path="/login"
+              element={
+                <ConAcademia>
+                  <Login />
+                </ConAcademia>
+              }
+            />
             <Route
               path="/panel"
               element={

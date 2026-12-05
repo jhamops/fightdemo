@@ -38,6 +38,8 @@ export interface AcademyLanding {
   heroImage: string
   tagline: string
   heroTitle: [string, string] // dos líneas del titular
+  /** frase bajo el titular (si falta, una genérica con las disciplinas) */
+  heroText?: string
   founderNote?: string
   ctaPrimary: string
   ctaSecondary: string
@@ -60,6 +62,8 @@ export interface AcademyConfig {
   logoInitials: string
   /** marca gráfica (SVG/imagen); si falta, se usan las iniciales */
   logoMark?: string
+  /** la marca que se ve sobre fondo oscuro (si falta, un cuadro del color secundario) */
+  logoMarkOnDark?: string
   favicon: string
   colors: AcademyColors
   typography: {

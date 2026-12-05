@@ -19,9 +19,11 @@ interface Toast {
 
 interface AppState {
   academyId: string
+  /** false hasta que alguien elige una academia: la demo no abre con ninguna puesta */
+  elegida: boolean
   academy: AcademyConfig
   overrides: BrandingOverrides
-  setAcademy: (id: string) => void
+  setAcademy: (id: string | null) => void
   setOverrides: (o: Partial<BrandingOverrides>) => void
   resetOverrides: () => void
   role: Role | null
@@ -42,7 +44,18 @@ const defaults = (cfg: AcademyConfig): BrandingOverrides => ({
 const Ctx = createContext<AppState | null>(null)
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [academyId, setAcademyId] = useState(() => sessionStorage.getItem('academy') || 'sparta')
+  // Ninguna por defecto. Se puede abrir directo con ?academia=bulls (para mandar el enlace).
+  const [elegidaId, setElegidaId] = useState<string | null>(() => {
+    const deLaUrl = new URLSearchParams(window.location.search).get('academia')
+    if (deLaUrl && academies[deLaUrl]) {
+      sessionStorage.setItem('academy', deLaUrl)
+      return deLaUrl
+    }
+    const guardada = sessionStorage.getItem('academy')
+    return guardada && academies[guardada] ? guardada : null
+  })
+  // mientras no eligen, los componentes igual necesitan una configuración: se usa la primera
+  const academyId = elegidaId ?? 'sparta'
   const [role, setRoleState] = useState<Role | null>(() => (sessionStorage.getItem('role') as Role) || null)
   const [toasts, setToasts] = useState<Toast[]>([])
   const [overridesByAcademy, setOverridesByAcademy] = useState<Record<string, BrandingOverrides>>(() => {
@@ -95,7 +108,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     r.style.setProperty('--a-shadow-sm', '0 1px 2px rgba(10, 31, 51, 0.06)')
     r.style.setProperty('--a-shadow-md', '0 8px 24px rgba(10, 31, 51, 0.10)')
     r.style.setProperty('--a-shadow-lg', '0 24px 48px rgba(10, 31, 51, 0.16)')
-    document.title = academy.name
+    document.title = elegidaId ? academy.name : 'Demo para academias de Huancayo'
     const meta = document.querySelector('meta[name="theme-color"]') ?? (() => {
       const m = document.createElement('meta')
       m.setAttribute('name', 'theme-color')
@@ -111,8 +124,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       link.rel = 'icon'
       document.head.appendChild(link)
     }
-    link.href = `data:image/svg+xml,${encodeURIComponent(svg)}`
-  }, [academy])
+    link.href = academy.logoMarkOnDark && elegidaId ? academy.logoMarkOnDark : `data:image/svg+xml,${encodeURIComponent(svg)}`
+  }, [academy, elegidaId])
 
   useEffect(() => {
     sessionStorage.setItem('branding-v3', JSON.stringify(overridesByAcademy))
@@ -126,11 +139,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const value: AppState = {
     academyId,
+    elegida: elegidaId !== null,
     academy,
     overrides,
     setAcademy: (id) => {
-      sessionStorage.setItem('academy', id)
-      setAcademyId(id)
+      if (id) sessionStorage.setItem('academy', id)
+      else sessionStorage.removeItem('academy')
+      setElegidaId(id)
     },
     setOverrides: (o) =>
       setOverridesByAcademy((m) => ({ ...m, [academyId]: { ...overrides, ...o } })),

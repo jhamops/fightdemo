@@ -4,7 +4,7 @@ import { ArrowRight, AtSign, CheckCircle2, Clock, MapPin, MessageCircle, Moon, S
 import { useApp } from '../context/AppContext'
 import { useDemo } from '../context/DemoStore'
 import { coaches, disciplines, weekSchedule } from '../data/mock'
-import { Button, Field, Logo, Toasts, inputCls } from '../components/ui'
+import { Button, Field, Logo, Toasts, inputCls, varsOscuras } from '../components/ui'
 import { DemoSwitcher } from '../components/AppShell'
 import { LandingThemeProvider, useTone } from './landing/theme'
 import {
@@ -73,9 +73,12 @@ function PublicHeader() {
 function EditorialHeader() {
   const { academy } = useApp()
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-bg/90 backdrop-blur">
-      <div className={`flex items-center justify-between py-4 ${shell}`}>
-        <Logo />
+    <header
+      className="sticky top-0 z-40 border-b border-border backdrop-blur"
+      style={{ ...varsOscuras(academy.colors), background: academy.colors.brand800, borderBottom: `3px solid ${academy.colors.accent}` }}
+    >
+      <div className={`flex items-center justify-between gap-3 py-3 ${shell}`}>
+        <Logo onDark />
         <div className="flex items-center gap-6">
           <a href="#horarios" className="hidden text-sm font-semibold text-muted hover:text-text sm:block">
             Horarios
@@ -84,7 +87,7 @@ function EditorialHeader() {
             Disciplinas
           </a>
           <Link to="/login">
-            <Button className="px-5">ACCESO {academy.terminology.students.toUpperCase()}</Button>
+            <Button className="px-4 sm:px-5">ACCESO {academy.terminology.students.toUpperCase()}</Button>
           </Link>
         </div>
       </div>
@@ -637,29 +640,45 @@ function EditorialHero() {
 
   if (l.layout === 'immersive') {
     return (
-      <section className="relative flex min-h-[92vh] items-end overflow-hidden">
-        <img src={l.heroImage} alt={academy.name} className="absolute inset-0 h-full w-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/25" />
-        <div className="relative mx-auto w-full max-w-7xl px-4 pb-20 md:px-8">
-          <p className="eyebrow mb-4 text-primary">{l.tagline}</p>
-          <h1 className="display-xl text-white">
-            {l.heroTitle[0]}
-            <br />
-            <span className="text-primary">{l.heroTitle[1]}</span>
-          </h1>
-          <p className="mt-5 max-w-md text-base text-white/70">
-            {academy.name} · {academy.tagline}. MMA, Muay Thai, Boxeo y BJJ en un solo lugar.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#cta">
-              <Button className="px-7 py-3.5">{l.ctaPrimary}</Button>
-            </a>
-            <a href="#horarios">
-              <Button variant="outline" className="border-white/40 px-7 py-3.5 text-white hover:border-white">
-                {l.ctaSecondary}
-              </Button>
-            </a>
+      <section className="relative flex min-h-[86svh] items-end overflow-hidden bg-brand-800">
+        <img
+          src={l.heroImage}
+          alt={`El local de ${academy.name}: tatami, ring y sacos pesados`}
+          className="absolute inset-0 h-full w-full object-cover"
+          style={{ objectPosition: 'center 35%' }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/65 to-black/25" />
+        <div className="relative mx-auto grid w-full max-w-7xl items-end gap-8 px-4 pt-24 pb-14 md:grid-cols-[1fr_auto] md:px-8 md:pb-20">
+          <div>
+            <p className="eyebrow mb-4 inline-flex items-center gap-3 text-accent">
+              <span className="h-[3px] w-10 bg-accent" aria-hidden />
+              {l.tagline}
+            </p>
+            <h1 className="display-xl text-white">
+              {l.heroTitle[0]}
+              <br />
+              <span className="text-primary">{l.heroTitle[1]}</span>
+            </h1>
+            <p className="mt-5 max-w-md text-[17px] leading-relaxed text-white/85">
+              {l.heroText ?? `${academy.name} · ${academy.tagline}. MMA, Muay Thai, Boxeo y BJJ en un solo lugar.`}
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a href="#cta">
+                <Button className="px-7 py-3.5">{l.ctaPrimary}</Button>
+              </a>
+              <a href="#horarios">
+                <Button variant="outline" className="border-white/50 px-7 py-3.5 text-white hover:border-white">
+                  {l.ctaSecondary}
+                </Button>
+              </a>
+            </div>
+            <p className="mt-6 text-sm font-semibold text-white/75">
+              <span className="text-accent">{students.length}</span> {academy.terminology.students.toLowerCase()} entrenan aquí
+            </p>
           </div>
+          {academy.logoMarkOnDark && (
+            <img src={academy.logoMarkOnDark} alt="" aria-hidden className="hidden w-52 drop-shadow-2xl md:block lg:w-64" />
+          )}
         </div>
       </section>
     )
@@ -840,7 +859,7 @@ export default function Landing() {
       <EditorialSchedule />
       <EditorialBenefits />
       <Cta />
-      <Footer />
+      <Footer dark={academy.landing.layout === 'immersive'} />
       <DemoSwitcher />
       <Toasts />
     </div>

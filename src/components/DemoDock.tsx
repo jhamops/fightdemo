@@ -24,7 +24,7 @@ const PASOS = [
 
 /** Solo para la demo: cambiar de academia, simular un Yape, recorrido guiado y reiniciar. */
 export default function DemoDock() {
-  const { academyId, setAcademy, login, notify } = useApp()
+  const { academyId, setAcademy, login, logout, notify } = useApp()
   const { e, llegaYape, setVozYape, reiniciar } = useDemo()
   const navigate = useNavigate()
   const [abierto, setAbierto] = useState(false)
@@ -60,10 +60,21 @@ export default function DemoDock() {
                   className={`min-h-10 cursor-pointer border text-sm font-bold ${academyId === id ? 'border-primary bg-primary text-onprimary' : 'border-border text-text'}`}
                   style={{ borderRadius: 'var(--a-radius)' }}
                 >
-                  {id === 'sparta' ? 'Sparta (Huancayo)' : 'Bulls FC (Lima)'}
+                  {id === 'sparta' ? 'Sparta (Huancayo)' : 'Bulls (Huancayo)'}
                 </button>
               ))}
             </div>
+            <button
+              onClick={() => {
+                logout()
+                setAcademy(null)
+                setAbierto(false)
+                navigate('/')
+              }}
+              className="mt-1.5 min-h-10 w-full cursor-pointer text-sm font-semibold text-muted underline hover:text-text"
+            >
+              Volver a la pantalla de elegir
+            </button>
 
             <div className="mt-4 text-xs font-semibold text-muted uppercase">Simular un Yape que entra</div>
             <div className="mt-1.5 space-y-1.5">

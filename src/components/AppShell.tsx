@@ -24,7 +24,7 @@ import { useApp } from '../context/AppContext'
 import { useDemo } from '../context/DemoStore'
 import type { ModuleId } from '../config/types'
 import { pendientesDeHoy } from '../data/mensajes'
-import { Logo, Toasts } from './ui'
+import { Logo, Toasts, varsOscuras } from './ui'
 import DemoDock from './DemoDock'
 import YapeEnVivo, { yapesSinAsignar } from './YapeEnVivo'
 
@@ -159,10 +159,10 @@ function UserMenu() {
       {sinAsignar > 0 && (
         <button
           onClick={() => navigate('/panel/caja')}
-          className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 border px-3 text-sm font-semibold"
-          style={{ borderRadius: 999, borderColor: '#742284', color: '#742284' }}
+          className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 border px-3 text-sm font-semibold whitespace-nowrap"
+          style={{ borderRadius: 999, borderColor: '#742284', color: '#742284', background: '#FFFFFF' }}
         >
-          <Smartphone size={15} /> {sinAsignar} Yape{sinAsignar > 1 ? 's' : ''} sin asignar
+          <Smartphone size={15} /> {sinAsignar} Yape{sinAsignar > 1 ? 's' : ''}<span className="hidden sm:inline">sin asignar</span>
         </button>
       )}
       <div className="hidden text-right sm:block">
@@ -264,14 +264,19 @@ export default function AppShell() {
         </aside>
       )}
 
-      <header className={`sticky top-0 z-20 border-b border-border bg-bg/90 backdrop-blur ${isSidebar ? lado : ''}`}>
+      {/* Con el menú arriba, la barra va del color oscuro de la marca (el negro del toro,
+          el azul noche de Sparta) con una línea dorada: se reconoce la academia de un vistazo. */}
+      <header
+        className={`sticky top-0 z-20 border-b border-border bg-bg/90 backdrop-blur ${isSidebar ? lado : ''}`}
+        style={isSidebar ? undefined : { ...varsOscuras(academy.colors), borderBottom: `3px solid ${academy.colors.accent}`, background: academy.colors.brand800 }}
+      >
         <div className={`flex items-center justify-between gap-3 px-4 py-2.5 md:px-8 ${isSidebar ? '' : 'mx-auto max-w-7xl'}`}>
           {isSidebar ? (
             <div className="md:hidden">
               <Logo size="sm" />
             </div>
           ) : (
-            <Logo size="sm" />
+            <Logo size="md" onDark />
           )}
           <div className="ml-auto">
             <UserMenu />

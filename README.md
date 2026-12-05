@@ -1,7 +1,7 @@
 # Demo para academias de deportes de contacto
 
 Demo navegable (solo front, sin servidor) de un sistema para academias de MMA, Muay Thai, BJJ y Boxeo.
-Es **white-label**: la misma app se viste con la marca de cada academia (Sparta en Huancayo, Bulls FC en Lima).
+Es **white-label**: la misma app se viste con la marca de cada academia (Sparta y Bulls Fight Club, las dos de Huancayo).
 
 Todo pasa con datos ficticios de **hoy**: 35 alumnos, pagos de los últimos meses, asistencias, interesados,
 tienda y caja. Lo que hagas se guarda en el navegador; «Reiniciar» (botón **Demo**, abajo a la derecha) vuelve a empezar.
