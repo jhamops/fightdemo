@@ -73,6 +73,7 @@ export default function Alumnos() {
       <PageTitle
         title={academy.terminology.students}
         subtitle={`${e.alumnos.filter((a) => !a.baja).length} activos · ordenados por el que vence primero`}
+        porque="el que vence y no renueva se va en silencio. Ordenados por vencimiento, ves primero a quién escribirle, y los filtros te dicen quién no viene o ya puede dar examen."
         action={
           <Button className="min-h-11" onClick={() => setNuevo(true)}>
             <UserPlus size={17} /> Nuevo

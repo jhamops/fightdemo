@@ -6,6 +6,7 @@ import { useDemo, esperadoEnCaja } from '../../context/DemoStore'
 import type { EstadoDemo } from '../../data/seed'
 import type { AcademyConfig } from '../../config/types'
 import { pendientesDeHoy, TIPOS } from '../../data/mensajes'
+import { ding } from '../../lib/voz'
 import {
   COSTO_MENSAJE_USD,
   diasHasta,
@@ -60,7 +61,7 @@ export default function Mensajes() {
 
   return (
     <div className="anim-fade-up space-y-8">
-      <PageTitle title="Mensajes" subtitle="Recordar, dar la bienvenida y recuperar al que dejó de venir: la lista sale sola de tus datos." />
+      <PageTitle title="Mensajes" subtitle="Recordar, dar la bienvenida y recuperar al que dejó de venir: la lista sale sola de tus datos." porque="acordarse de escribirle a cada uno a mano no se sostiene. Avisar antes de que venza cobra más que perseguir al que ya venció; tú eliges qué sale solo y ves cuánto cuesta." />
 
       <div className="grid gap-3 md:grid-cols-2">
         <Card className="p-5">
@@ -174,6 +175,14 @@ export function textoDelResumen(e: EstadoDemo, academia: AcademyConfig, ahora: D
   const sinContestar = e.interesados.filter((l) => l.etapa === 'pregunto' && !l.contactado).length
   const pruebasManana = e.interesados.filter((l) => l.etapa === 'agendo' && l.prueba && diasHasta(l.prueba.fecha, ahora) === 1).length
   const stock = e.productos.filter((p) => p.stock <= p.minimo)
+  const desde = new Date(ahora.getTime() - 24 * 3600_000).toISOString()
+  const chats = e.chats.filter((c) => c.mensajes[0]?.fecha >= desde && c.mensajes.some((m) => m.de === 'ia'))
+  const deNoche = chats.filter((c) => {
+    const h = new Date(c.mensajes[0].fecha).getHours()
+    return h >= 21 || h < 7
+  }).length
+  const agendadas = chats.filter((c) => c.prueba).length
+  const teEsperan = e.chats.filter((c) => c.estado === 'te_espera')
   const cierre = e.cierres.filter((c) => esHoy(c.fecha, ahora)).at(-1)
   let caja = 'Caja: todavía abierta'
   if (cierre) {
@@ -191,6 +200,8 @@ export function textoDelResumen(e: EstadoDemo, academia: AcademyConfig, ahora: D
     linea(vencidos.length > 0 && `⚠️ Te deben ${soles(deuda)}: ${vencidos.slice(0, 3).map((a) => primerNombre(a.nombre)).join(', ')}${vencidos.length > 3 ? ` y ${vencidos.length - 3} más` : ''}`),
     linea(manana.length > 0 && `📅 Vencen mañana: ${manana.map((a) => primerNombre(a.nombre)).join(', ')}`),
     linea((sinContestar > 0 || pruebasManana > 0) && `🙋 Interesados: ${sinContestar} sin contestar · ${pruebasManana} prueba(s) mañana`),
+    linea(chats.length > 0 && `🤖 WhatsApp: la IA contestó a ${chats.length}${deNoche ? ` (${deNoche} de noche)` : ''}${agendadas ? ` y agendó ${agendadas} prueba${agendadas > 1 ? 's' : ''}` : ''}`),
+    linea(teEsperan.length > 0 && `👉 Te esperan en WhatsApp: ${teEsperan.map((c) => `${primerNombre(c.nombre)} (${c.motivo?.replace('No sabe: ', '').toLowerCase()})`).join(', ')}`),
     linea(stock.length > 0 && `📦 Por acabarse: ${stock.map((p) => `${p.nombre} (${p.stock})`).join(', ')}`),
     `🔒 ${caja}`,
   ]
@@ -198,7 +209,7 @@ export function textoDelResumen(e: EstadoDemo, academia: AcademyConfig, ahora: D
     .join('\n')
 }
 
-const PREGUNTAS = ['¿Quién me debe?', '¿Cuánto entró esta semana?', '¿Qué clase se llena más?', '¿Quién dejó de venir?'] as const
+const PREGUNTAS = ['¿Quién me debe?', '¿Cuánto entró esta semana?', '¿Qué clase se llena más?', '¿Quién dejó de venir?', '¿Quién escribió por WhatsApp?'] as const
 
 function Resumen() {
   const { academy } = useApp()
@@ -207,6 +218,14 @@ function Resumen() {
   const [pregunta, setPregunta] = useState<(typeof PREGUNTAS)[number] | null>(null)
   const texto = textoDelResumen(e, academy, ahora)
   const verde = canal === 'whatsapp'
+  const [llegando, setLlegando] = useState(false)
+  const queLlegue = () => {
+    setPregunta(null)
+    setLlegando(true)
+    ding()
+    window.setTimeout(() => setLlegando(false), 2600)
+  }
+  const compartir = verde ? `https://wa.me/?text=${encodeURIComponent(texto)}` : `https://t.me/share/url?url=${encodeURIComponent(' ')}&text=${encodeURIComponent(texto)}`
 
   const respuesta = (() => {
     if (!pregunta) return ''
@@ -228,6 +247,12 @@ function Resumen() {
         .slice(0, 3)
         .map(([c, n], i) => `${i + 1}. ${c}: ${n} ingresos en 4 semanas`)
         .join('\n')
+    }
+    if (pregunta === '¿Quién escribió por WhatsApp?') {
+      const c = e.chats.filter((x) => -diasHasta(x.mensajes[0]?.fecha ?? '', ahora) <= 1)
+      return c.length
+        ? c.map((x) => `• ${x.nombre}: ${x.prueba ? `prueba ${x.prueba.clase} ✅` : x.estado === 'te_espera' ? `te espera (${x.motivo?.toLowerCase()})` : x.estado === 'atendido' ? 'lo atendiste tú' : 'la IA le contestó, falta que elija día'}`).join('\n')
+        : 'Nadie escribió desde ayer.'
     }
     const s = e.alumnos.filter((a) => {
       const d = diasSinVenir(a, e.asistencias, ahora)
@@ -251,6 +276,20 @@ function Resumen() {
                 <div className="text-[11px] opacity-80">{verde ? 'cuenta de empresa' : 'bot'}</div>
               </div>
             </div>
+            {llegando ? (
+              <div className="anim-fade-in bg-gradient-to-b from-[#1e293b] to-[#334155] p-4 text-white" style={{ minHeight: 360 }}>
+                <div className="mt-6 text-center font-display text-5xl font-bold">22:00</div>
+                <div className="text-center text-sm opacity-80">{ahora.toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+                <div className="anim-pop mt-8 bg-white/90 p-3 text-[13px] text-[#111]" style={{ borderRadius: 14 }}>
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#54656f] uppercase">
+                    <span className={`inline-block h-3 w-3 ${verde ? 'bg-[#25d366]' : 'bg-[#2aabee]'}`} style={{ borderRadius: 3 }} />
+                    {verde ? 'WhatsApp' : 'Telegram'} · ahora
+                  </div>
+                  <div className="mt-1 font-semibold">{academy.shortName} · Resumen</div>
+                  <div className="line-clamp-3">{texto.split('\n').filter(Boolean).slice(1, 4).join(' · ')}</div>
+                </div>
+              </div>
+            ) : (
             <div className={`space-y-2 p-3 ${verde ? 'bg-[#ece5dd]' : 'bg-[#dfe9f2]'}`} style={{ minHeight: 360 }}>
               <div className="max-w-[92%] bg-white px-3 py-2 text-[13.5px] leading-relaxed whitespace-pre-line text-[#111]" style={{ borderRadius: 10 }}>
                 {texto}
@@ -267,7 +306,17 @@ function Resumen() {
                 </>
               )}
             </div>
+            )}
           </div>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <button onClick={queLlegue} className="min-h-11 cursor-pointer border-2 border-primary px-3 text-sm font-bold text-primary hover:bg-primary hover:text-onprimary" style={{ borderRadius: 'var(--a-radius)' }}>
+              Que llegue ahora
+            </button>
+            <a href={compartir} target="_blank" rel="noreferrer" className={`flex min-h-11 items-center justify-center px-3 text-center text-sm font-bold text-white ${verde ? 'bg-[#128c4b]' : 'bg-[#2aabee]'}`} style={{ borderRadius: 'var(--a-radius)' }}>
+              Mandármelo a mi {verde ? 'WhatsApp' : 'Telegram'}
+            </a>
+          </div>
+          <p className="mt-2 text-sm text-muted">«Mandármelo» abre tu {verde ? 'WhatsApp' : 'Telegram'} con el resumen de hoy, para que veas cómo te llegaría.</p>
         </div>
         <Card className="p-5">
           <h3 className="font-semibold text-text">Pregúntale (desde el celular)</h3>

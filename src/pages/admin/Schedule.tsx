@@ -17,7 +17,7 @@ export default function Schedule() {
 
   return (
     <div className="anim-fade-up space-y-6">
-      <PageTitle title="Horarios" subtitle="La semana. Las reservas de hoy y mañana vienen de la app del alumno." />
+      <PageTitle title="Horarios" subtitle="La semana. Las reservas de hoy y mañana vienen de la app del alumno." porque="saber cuánta gente viene a cada clase te dice dónde poner coaches y qué horario mover. Las reservas evitan la clase repleta o vacía." />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {DIAS_SEMANA.slice(0, 6).map((dia, i) => {
           const fecha = diaLocal(sumarDias(lunes, i))

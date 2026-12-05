@@ -101,7 +101,7 @@ export default function Numeros() {
 
   return (
     <div className="anim-fade-up space-y-6">
-      <PageTitle title="Números" subtitle={`${nombreMes[0].toUpperCase()}${nombreMes.slice(1)}${cual === 'este' ? ` · van ${diasCorridos} días` : ''}`} action={<Chips value={cual} onChange={setCual} options={[{ id: 'este', label: 'Este mes' }, { id: 'pasado', label: 'Mes pasado' }]} />} />
+      <PageTitle title="Números" porque="una academia puede tener clases llenas y aun así no ganar: el alquiler y los coaches corren todos los días. Aquí ves si te queda plata y qué clase cuesta más de lo que deja." subtitle={`${nombreMes[0].toUpperCase()}${nombreMes.slice(1)}${cual === 'este' ? ` · van ${diasCorridos} días` : ''}`} action={<Chips value={cual} onChange={setCual} options={[{ id: 'este', label: 'Este mes' }, { id: 'pasado', label: 'Mes pasado' }]} />} />
 
       <Card className="p-5 sm:p-6">
         <div className="grid gap-6 md:grid-cols-[1fr_1fr_1.2fr]">

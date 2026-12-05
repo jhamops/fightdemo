@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   BadgeCheck,
   Banknote,
+  Bot,
   BarChart3,
   CalendarDays,
   LogOut,
@@ -36,6 +37,7 @@ const META: Record<ModuleId, { label: string; icon: LucideIcon; to: string; grup
   caja: { label: 'Caja del día', icon: Wallet, to: '/panel/caja', grupo: 'Mostrador' },
   students: { label: 'Alumnos', icon: Users, to: '/panel/alumnos', grupo: 'Alumnos' },
   leads: { label: 'Interesados', icon: UserPlus, to: '/panel/interesados', grupo: 'Alumnos' },
+  inbox: { label: 'WhatsApp', icon: Bot, to: '/panel/whatsapp', grupo: 'Alumnos' },
   messages: { label: 'Mensajes', icon: MessageCircle, to: '/panel/mensajes', grupo: 'Alumnos' },
   shop: { label: 'Tienda', icon: ShoppingBag, to: '/panel/tienda', grupo: 'Negocio' },
   numbers: { label: 'Números', icon: BarChart3, to: '/panel/numeros', grupo: 'Negocio' },
@@ -60,6 +62,7 @@ function useNavItems(): Item[] {
   const badges: Partial<Record<ModuleId, number>> = {
     leads: e.interesados.filter((l) => l.etapa === 'pregunto' && !l.contactado).length,
     messages: pendientes.length,
+    inbox: e.chats.filter((c) => c.estado === 'te_espera').length,
     caja: yapesSinAsignar(e.yapes, ahora).length,
   }
   return academy.enabledModules.map((id) => ({

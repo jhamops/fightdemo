@@ -12,6 +12,7 @@ import Caja from './pages/admin/Caja'
 import Alumnos from './pages/admin/Alumnos'
 import FichaAlumno from './pages/admin/FichaAlumno'
 import Interesados from './pages/admin/Interesados'
+import WhatsApp from './pages/admin/WhatsApp'
 import Mensajes from './pages/admin/Mensajes'
 import Tienda from './pages/admin/Tienda'
 import Numeros from './pages/admin/Numeros'
@@ -49,6 +50,7 @@ export default function App() {
               <Route path="alumnos" element={<Alumnos />} />
               <Route path="alumnos/:id" element={<FichaAlumno />} />
               <Route path="interesados" element={<Interesados />} />
+              <Route path="whatsapp" element={<WhatsApp />} />
               <Route path="mensajes" element={<Mensajes />} />
               <Route path="tienda" element={<Tienda />} />
               <Route path="numeros" element={<Numeros />} />

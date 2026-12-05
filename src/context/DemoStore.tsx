@@ -19,10 +19,12 @@ import {
   type Linea,
   type Medio,
   type Mensaje,
+  type Origen,
   type TipoComprobante,
   type TipoMensaje,
   type YapeEntrante,
 } from '../data/domain'
+import { conRespuesta, disciplinaDe, mensaje, responder } from '../data/asistente'
 import { numeroDe, sembrar, VERSION_ESTADO, type EstadoDemo } from '../data/seed'
 
 const CLAVE = 'fightdemo-estado'
@@ -86,6 +88,15 @@ interface Store {
   alternarReserva: (alumnoId: string, dia: string, hora: string) => void
   setVozYape: (v: boolean) => void
   setAutomatico: (t: TipoMensaje, v: boolean) => void
+  /** WhatsApp: alguien escribe por primera vez (crea el interesado) */
+  chatEntrante: (p: { nombre: string; celular: string; origen: Origen }, texto: string) => string
+  chatCliente: (id: string, texto: string) => void
+  /** la IA contesta el último mensaje del cliente con los datos de la academia */
+  chatResponderIA: (id: string) => void
+  /** el dueño contesta: toma el chat y la IA se calla */
+  chatEquipo: (id: string, texto: string) => void
+  chatDevolverIA: (id: string) => void
+  setIaContesta: (v: boolean) => void
   reiniciar: () => void
 }
 
@@ -287,6 +298,58 @@ export function DemoStoreProvider({ children }: { children: ReactNode }) {
               : [...s.reservas, { alumnoId, dia, hora: horaClase }],
           }
         }),
+      chatEntrante: (p, texto) => {
+        const id = nuevoId('ch')
+        const lid = nuevoId('l')
+        const ahoraIso = new Date().toISOString()
+        commit((s) => ({
+          ...s,
+          interesados: [{ id: lid, nombre: p.nombre, celular: p.celular, origen: p.origen, disciplina: disciplinaDe(texto) ?? 'Por definir', etapa: 'pregunto', creado: ahoraIso }, ...s.interesados],
+          chats: [
+            {
+              id,
+              ...p,
+              interesadoId: lid,
+              disciplina: disciplinaDe(texto),
+              mensajes: [mensaje('cliente', texto, new Date())],
+              estado: s.iaContesta ? 'ia' : 'te_espera',
+              motivo: s.iaContesta ? undefined : 'La IA está apagada',
+            },
+            ...s.chats,
+          ],
+        }))
+        return id
+      },
+      chatCliente: (id, texto) => commit((s) => ({ ...s, chats: s.chats.map((c) => (c.id === id ? { ...c, mensajes: [...c.mensajes, mensaje('cliente', texto, new Date())] } : c)) })),
+      chatResponderIA: (id) =>
+        commit((s) => {
+          const c = s.chats.find((x) => x.id === id)
+          const ultimo = c ? [...c.mensajes].reverse().find((m) => m.de === 'cliente') : undefined
+          if (!c || !ultimo || c.estado === 'atendido' || !s.iaContesta) return s
+          const cuando = new Date()
+          const nuevo = conRespuesta(c, responder(c, ultimo.texto, cuando), cuando)
+          const agendo = nuevo.prueba && nuevo.prueba !== c.prueba
+          return {
+            ...s,
+            chats: s.chats.map((x) => (x.id === id ? nuevo : x)),
+            interesados: s.interesados.map((l) =>
+              l.id === c.interesadoId
+                ? { ...l, disciplina: nuevo.disciplina ?? l.disciplina, contactado: l.contactado ?? cuando.toISOString(), ...(agendo ? { prueba: nuevo.prueba, etapa: 'agendo' as const } : {}) }
+                : l,
+            ),
+          }
+        }),
+      chatEquipo: (id, texto) =>
+        commit((s) => {
+          const c = s.chats.find((x) => x.id === id)
+          return {
+            ...s,
+            chats: s.chats.map((x) => (x.id === id ? { ...x, estado: 'atendido' as const, mensajes: [...x.mensajes, mensaje('equipo', texto, new Date())] } : x)),
+            interesados: s.interesados.map((l) => (l.id === c?.interesadoId ? { ...l, contactado: l.contactado ?? new Date().toISOString() } : l)),
+          }
+        }),
+      chatDevolverIA: (id) => commit((s) => ({ ...s, chats: s.chats.map((c) => (c.id === id ? { ...c, estado: 'ia' as const, motivo: undefined } : c)) })),
+      setIaContesta: (v) => commit((s) => ({ ...s, iaContesta: v })),
       setVozYape: (v) => commit((s) => ({ ...s, vozYape: v })),
       setAutomatico: (t, v) => commit((s) => ({ ...s, automaticos: { ...s.automaticos, [t]: v } })),
       reiniciar: () => {

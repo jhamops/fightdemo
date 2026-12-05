@@ -47,7 +47,7 @@ export const sparta: AcademyConfig = {
     checkIn: 'Check-in',
     coach: 'Coach',
   },
-  enabledModules: ['dashboard', 'checkin', 'cobrar', 'caja', 'students', 'leads', 'messages', 'shop', 'numbers', 'memberships', 'schedule', 'branding'],
+  enabledModules: ['dashboard', 'checkin', 'cobrar', 'caja', 'students', 'leads', 'inbox', 'messages', 'shop', 'numbers', 'memberships', 'schedule', 'branding'],
   landing: {
     layout: 'editorial',
     heroImage: '/victory.jpg',
@@ -115,7 +115,7 @@ export const bulls: AcademyConfig = {
     checkIn: 'Control de acceso',
     coach: 'Entrenador',
   },
-  enabledModules: ['dashboard', 'checkin', 'cobrar', 'students', 'leads', 'caja', 'messages', 'numbers', 'shop', 'schedule', 'memberships', 'branding'],
+  enabledModules: ['dashboard', 'checkin', 'cobrar', 'students', 'leads', 'inbox', 'caja', 'messages', 'numbers', 'shop', 'schedule', 'memberships', 'branding'],
   landing: {
     layout: 'editorial',
     heroImage: img('photo-1517438322307-e67111335449', 1600),

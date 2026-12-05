@@ -124,7 +124,7 @@ export default function Cobrar() {
 
   return (
     <div className="anim-fade-up">
-      <PageTitle title="Cobrar" subtitle="Mensualidad, examen o algo de la tienda: todo en un solo comprobante." />
+      <PageTitle title="Cobrar" subtitle="Mensualidad, examen o algo de la tienda: todo en un solo comprobante." porque="si cobrar toma tiempo, se cobra «después»… o nunca. Un toque al plan y el vencimiento se corre solo; la boleta le llega por WhatsApp y el cobro ya queda en la caja." />
 
       <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
         <div className="space-y-5">

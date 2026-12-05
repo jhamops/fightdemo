@@ -41,6 +41,7 @@ export default function Interesados() {
       <PageTitle
         title="Interesados"
         subtitle="Del «¿cuánto cuesta?» por WhatsApp a la inscripción. Nadie se pierde en el chat."
+        porque="el que pregunta y no recibe respuesta se va a otra academia. Aquí ves en qué paso está cada uno, y por qué no siguió el que se cayó: eso te dice qué cambiar (precio, horario)."
         action={
           <Button className="min-h-11" onClick={() => setNuevo(true)}>
             <Plus size={17} /> Interesado

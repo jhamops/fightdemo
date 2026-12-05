@@ -121,6 +121,30 @@ export interface Interesado {
   contactado?: string
 }
 
+/** Una conversación de WhatsApp con un interesado. Lo que dice la IA guarda de qué datos lo sacó. */
+export type QuienEscribe = 'cliente' | 'ia' | 'equipo'
+export interface MensajeChat {
+  id: string
+  de: QuienEscribe
+  texto: string
+  fecha: string
+  fuentes?: string[]
+}
+/** ia = la IA lo lleva · te_espera = la IA lo pasó al dueño · atendido = el dueño lo tomó (la IA se calla) */
+export type EstadoChat = 'ia' | 'te_espera' | 'atendido'
+export interface Chat {
+  id: string
+  nombre: string
+  celular: string
+  origen: Origen
+  interesadoId?: string
+  disciplina?: string
+  prueba?: { fecha: string; clase: string }
+  mensajes: MensajeChat[]
+  estado: EstadoChat
+  motivo?: string
+}
+
 export interface Producto {
   id: string
   nombre: string

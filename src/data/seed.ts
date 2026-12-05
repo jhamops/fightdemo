@@ -2,17 +2,15 @@
  * Arma los datos de la demo relativos a HOY, para que siempre se vean frescos.
  * Es determinista: la misma semilla da los mismos alumnos, pagos y asistencias.
  */
-import { avatar, weekSchedule } from './mock'
+import { avatar } from './mock'
 import {
   diaLocal,
   GRADOS,
-  indiceDelDia,
   nombreComoLlegaEnYape,
   planDe,
   sumarDias,
   type Alumno,
   type Asistencia,
-  type ClaseDelHorario,
   type Cobro,
   type Interesado,
   type Medio,
@@ -24,13 +22,9 @@ import {
   type YapeEntrante,
 } from './domain'
 
-/** Horario de la semana: lunes = 0 … domingo = 6 (el domingo no hay clases). */
-export const HORARIO: ClaseDelHorario[][] = [
-  ...weekSchedule.map((d) => d.classes.map((c) => ({ hora: c.time, disciplina: c.discipline, coach: c.coach, aforo: c.capacity }))),
-  [],
-]
-
-export const clasesDelDia = (fecha = new Date()) => HORARIO[indiceDelDia(fecha)] ?? []
+import { clasesDelDia } from './horario'
+import { chatsDeEjemplo } from './asistente'
+export { HORARIO, clasesDelDia } from './horario'
 
 export interface EstadoDemo {
   version: number
@@ -49,9 +43,12 @@ export interface EstadoDemo {
   caja: { abiertaDesde: string; fondo: number } | null
   vozYape: boolean
   automaticos: Partial<Record<import('./domain').TipoMensaje, boolean>>
+  /** WhatsApp: conversaciones con interesados y si la IA contesta sola */
+  chats: import('./domain').Chat[]
+  iaContesta: boolean
 }
 
-export const VERSION_ESTADO = 3
+export const VERSION_ESTADO = 4
 
 function mulberry32(a: number) {
   return () => {
@@ -334,6 +331,9 @@ export function sembrar(ahora = new Date()): EstadoDemo {
     { id: 'l14', nombre: 'Óscar Lazo Pérez', celular: '978 120 446', disciplina: 'Boxeo', origen: 'Recomendado', etapa: 'inscrito', creado: diaHace(20).toISOString(), contactado: diaHace(20).toISOString(), alumnoId: 'st23' },
   ]
 
+  const deWhatsApp = chatsDeEjemplo(ahora)
+  interesados.unshift(...deWhatsApp.interesados)
+
   // ---- reservas de hoy y mañana ----
   const reservas: Reserva[] = []
   for (const d of [0, 1]) {
@@ -362,6 +362,8 @@ export function sembrar(ahora = new Date()): EstadoDemo {
     caja: { abiertaDesde: abre.toISOString(), fondo: 100 },
     vozYape: true,
     automaticos: { vence_pronto: true, bienvenida: true, cumple: true },
+    chats: deWhatsApp.chats,
+    iaContesta: true,
   }
 }
 

@@ -23,7 +23,7 @@ export default function Tienda() {
 
   return (
     <div className="anim-fade-up space-y-6">
-      <PageTitle title="Tienda" subtitle="Lo que vendes en el mostrador. Al cobrar, el stock baja solo." />
+      <PageTitle title="Tienda" subtitle="Lo que vendes en el mostrador. Al cobrar, el stock baja solo." porque="guantes, vendas y agua son ganancia extra, pero sin control se acaban o se pierde la plata. Al vender baja el stock y te avisa antes de que se acabe." />
 
       <div className="grid gap-3 sm:grid-cols-3">
         <Card className="p-5">

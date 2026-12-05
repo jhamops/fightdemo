@@ -68,6 +68,7 @@ export default function Caja() {
       <PageTitle
         title="Caja del día"
         subtitle={`Abierta a las ${hora(e.caja.abiertaDesde)} con ${soles2(e.caja.fondo)} de sencillo`}
+        porque="el efectivo y los Yapes se mezclan y al final del día no cuadra. Cada cobro queda con su medio, y al cerrar se cuenta sin ver cuánto debería haber: así nadie «ajusta» el número."
         action={
           <Button className="min-h-12" onClick={() => setCerrar(true)}>
             <Lock size={17} /> Cerrar caja

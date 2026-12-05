@@ -11,7 +11,7 @@ export default function Memberships() {
 
   return (
     <div className="anim-fade-up space-y-6">
-      <PageTitle title="Planes" subtitle={`Lo que pagan tus ${academy.terminology.students.toLowerCase()} y cuántos hay en cada uno`} />
+      <PageTitle title="Planes" subtitle={`Lo que pagan tus ${academy.terminology.students.toLowerCase()} y cuántos hay en cada uno`} porque="los reclamos en gimnasios vienen de cobrar sin avisar o después de que el alumno canceló. Reglas claras y escritas cuidan al alumno y a ti." />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {PLANES.map((p) => {
           const n = activos.filter((a) => a.planId === p.id).length

@@ -24,7 +24,7 @@ export default function YapeEnVivo() {
   const vistos = useRef<Set<string> | null>(null)
   const [ocultos, setOcultos] = useState<Set<string>>(new Set())
   // Solo salta lo que llega con la pantalla abierta; lo de antes espera en la caja.
-  const [enVivo, setEnVivo] = useState<Set<string>>(new Set())
+  const [abiertaDesde] = useState(() => new Date().toISOString())
   const [cobro, setCobro] = useState<Cobro | null>(null)
 
   // La primera vez solo aprende lo que ya estaba: no se leen los Yapes viejos al abrir.
@@ -37,13 +37,12 @@ export default function YapeEnVivo() {
       if (vistos.current.has(y.id)) continue
       vistos.current.add(y.id)
       if (y.cobroId) continue
-      setEnVivo((s) => new Set(s).add(y.id))
       ding()
       if (e.vozYape) setTimeout(() => void decir(fraseDelYape(y)), 450)
     }
   }, [e.yapes, e.vozYape])
 
-  const pendientes = yapesSinAsignar(e.yapes, ahora).filter((y) => enVivo.has(y.id) && !ocultos.has(y.id))
+  const pendientes = yapesSinAsignar(e.yapes, ahora).filter((y) => y.fecha >= abiertaDesde && !ocultos.has(y.id))
   const y = pendientes[pendientes.length - 1]
 
   return (

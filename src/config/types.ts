@@ -9,6 +9,7 @@ export type ModuleId =
   | 'caja'
   | 'students'
   | 'leads'
+  | 'inbox'
   | 'messages'
   | 'shop'
   | 'numbers'

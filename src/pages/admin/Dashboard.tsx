@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Banknote, CalendarClock, MessageCircle, PackageX, ScanLine, UserPlus, Users } from 'lucide-react'
+import { ArrowRight, Banknote, Bot, CalendarClock, MessageCircle, PackageX, ScanLine, UserPlus, Users } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
 import { useDemo } from '../../context/DemoStore'
 import { clasesDelDia } from '../../data/seed'
 import { pendientesDeHoy, type Pendiente } from '../../data/mensajes'
 import { diaLocal, diasHasta, esHoy, estadoDe, MEDIOS, planDe, soles, type Medio } from '../../data/domain'
-import { BotonWhatsApp, Card } from '../../components/ui'
+import { BotonWhatsApp, Card, PorQue } from '../../components/ui'
 
 export const COLOR_MEDIO: Record<Medio, string> = { YAPE: '#742284', EFECTIVO: '#15803d', PLIN: '#0891b2', TARJETA: '#475569' }
 
@@ -61,6 +61,10 @@ export default function Dashboard() {
   const stockBajo = e.productos.filter((p) => p.stock <= p.minimo)
   const h = ahora.getHours()
   const saludo = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'
+  const desdeAyer = new Date(ahora.getTime() - 24 * 3600_000).toISOString()
+  const chatsIA = e.chats.filter((c) => c.mensajes[0]?.fecha >= desdeAyer && c.mensajes.some((m) => m.de === 'ia'))
+  const pruebasIA = chatsIA.filter((c) => c.prueba).length
+  const teEsperan = e.chats.filter((c) => c.estado === 'te_espera').length
 
   return (
     <div className="anim-fade-up space-y-8">
@@ -70,6 +74,7 @@ export default function Dashboard() {
           {saludo}
           {academy.id === 'sparta' ? ', Omar' : ''}.
         </h1>
+        <PorQue>el dueño también es coach: abre y ve qué entró, quién debe y qué hacer hoy, sin acordarse de nada.</PorQue>
       </div>
 
       {/* Lo más grande: la plata de hoy */}
@@ -95,6 +100,20 @@ export default function Dashboard() {
         <MiniCifra icon={<Users size={17} />} label="Te deben" valor={soles(deuda)} hint={`${vencidos.length} con el plan vencido`} to="/panel/alumnos?filtro=vencido" alerta={vencidos.length > 0} />
         <MiniCifra icon={<UserPlus size={17} />} label="Preguntaron" valor={String(nuevosInteresados)} hint="interesados por contestar o agendar" to="/panel/interesados" />
       </div>
+
+      {chatsIA.length > 0 && (
+        <Link
+          to="/panel/whatsapp"
+          className="-mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 border border-border bg-surface px-4 py-3 text-[15px] text-text hover:border-muted"
+          style={{ borderRadius: 'var(--a-radius)' }}
+        >
+          <Bot size={19} className="shrink-0 text-[#742284]" />
+          <span className="flex-1">
+            WhatsApp: la IA contestó a <strong>{chatsIA.length}</strong> desde ayer{pruebasIA ? ` y agendó ${pruebasIA} prueba${pruebasIA > 1 ? 's' : ''}` : ''}.
+          </span>
+          {teEsperan > 0 && <strong className="text-red-600">{teEsperan} te {teEsperan > 1 ? 'esperan' : 'espera'} a ti →</strong>}
+        </Link>
+      )}
 
       <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
         <section>

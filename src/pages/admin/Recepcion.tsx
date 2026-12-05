@@ -96,6 +96,7 @@ export default function Recepcion() {
       <PageTitle
         title={academy.terminology.checkIn}
         subtitle={`La tablet o la PC de la entrada · ahora: ${claseDeAhora(ahora)}`}
+        porque="en la puerta se pierde plata: entra el que no pagó y nadie se entera. Aquí se ve al toque si está al día; si lo dejas pasar igual, queda anotado."
         action={
           <Link to="/panel/alumnos?nuevo=1" className="inline-flex min-h-11 items-center gap-2 border border-border px-4 text-sm font-semibold text-text hover:border-muted" style={{ borderRadius: 'var(--a-radius)' }}>
             <UserPlus size={17} /> Alumno nuevo

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react'
-import { MessageCircle, X } from 'lucide-react'
+import { Lightbulb, MessageCircle, X } from 'lucide-react'
 import { enlaceWhatsApp } from '../data/domain'
 import { useApp } from '../context/AppContext'
 
@@ -308,14 +308,29 @@ export function NotaDemo({ children }: { children: ReactNode }) {
 
 // ---------- Título de página ----------
 
-export function PageTitle({ title, subtitle, action }: { title: string; subtitle?: ReactNode; action?: ReactNode }) {
+export function PageTitle({ title, subtitle, action, porque }: { title: string; subtitle?: ReactNode; action?: ReactNode; porque?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <div className="min-w-0">
-        <h1 className="display-md text-text">{title}</h1>
-        {subtitle && <p className="mt-1 text-[15px] text-muted">{subtitle}</p>}
+    <div className="mb-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="display-md text-text">{title}</h1>
+          {subtitle && <p className="mt-1 text-[15px] text-muted">{subtitle}</p>}
+        </div>
+        {action}
       </div>
-      {action}
+      {porque && <PorQue>{porque}</PorQue>}
     </div>
+  )
+}
+
+/** El porqué de una pantalla en una línea: qué problema de la academia resuelve. */
+export function PorQue({ children }: { children: ReactNode }) {
+  return (
+    <p className="mt-3 flex max-w-3xl items-start gap-2 border-l-[3px] border-primary bg-primary/6 px-3 py-2 text-[14.5px] leading-snug text-text" style={{ borderRadius: 4 }}>
+      <Lightbulb size={16} className="mt-0.5 shrink-0 text-primary" aria-hidden />
+      <span>
+        <strong>Por qué:</strong> {children}
+      </span>
+    </p>
   )
 }
