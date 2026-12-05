@@ -1,0 +1,69 @@
+export type NavigationKind = 'left' | 'right' | 'top'
+export type CardStyle = 'sharp' | 'rounded'
+export type Role = 'admin' | 'student'
+
+export interface AcademyColors {
+  bg: string
+  surface: string
+  surface2: string
+  border: string
+  text: string
+  muted: string
+  ink700: string
+  primary: string
+  primaryHover: string
+  onPrimary: string
+  accent: string
+  gold: string
+  brand800: string
+}
+
+export interface AcademyLanding {
+  layout: 'immersive' | 'editorial'
+  heroImage: string
+  tagline: string
+  heroTitle: [string, string] // dos líneas del titular
+  founderNote?: string
+  ctaPrimary: string
+  ctaSecondary: string
+  disciplinesTitle: string
+  benefits: { title: string; text: string }[]
+  ctaTitle: string
+  ctaSubtitle: string
+  address: string
+  whatsapp: string
+  instagram: string
+  footerHours: string
+}
+
+export interface AcademyConfig {
+  id: string
+  name: string
+  shortName: string
+  slug: string
+  tagline: string
+  logoInitials: string
+  /** marca gráfica (SVG/imagen); si falta, se usan las iniciales */
+  logoMark?: string
+  favicon: string
+  colors: AcademyColors
+  typography: {
+    display: string
+    body: string
+    /** tracking ancho para titulares estilo deportivo */
+    displayTracking: string
+    uppercaseDisplay: boolean
+  }
+  navigation: NavigationKind
+  cardStyle: CardStyle
+  /** orden de secciones del dashboard admin */
+  dashboardLayout: ('today' | 'metrics' | 'attention' | 'schedule')[]
+  terminology: {
+    students: string
+    student: string
+    checkIn: string
+    coach: string
+  }
+  enabledModules: ('dashboard' | 'students' | 'memberships' | 'payments' | 'checkin' | 'schedule' | 'branding')[]
+  landing: AcademyLanding
+}
