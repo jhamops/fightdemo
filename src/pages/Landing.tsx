@@ -4,6 +4,7 @@ import { ArrowRight, AtSign, CheckCircle2, Clock, MapPin, MessageCircle, Moon, S
 import { useApp } from '../context/AppContext'
 import { useDemo } from '../context/DemoStore'
 import { coaches, disciplines, weekSchedule } from '../data/mock'
+import { coachDe, equipoDe, profesorDe } from '../data/profesores'
 import { Button, Field, Logo, Toasts, inputCls, varsOscuras } from '../components/ui'
 import { DemoSwitcher } from '../components/AppShell'
 import { LandingThemeProvider, useTone } from './landing/theme'
@@ -260,6 +261,9 @@ function SpartaCoaches() {
                       </div>
                       <div className={`mt-3 text-sm ${t.muted}`}>{c.specialty}</div>
                       <p className={`mt-4 body-sm ${t.muted}`}>{c.experience}</p>
+                      <Link to="/profesor" className="mt-5 inline-flex min-h-11 items-center gap-1.5 font-semibold text-accent hover:underline">
+                        Conoce a Omar <ArrowRight size={16} />
+                      </Link>
                     </div>
                   </div>
                 ) : (
@@ -686,7 +690,10 @@ function EditorialHero() {
               </a>
             </div>
             <p className="mt-6 text-sm font-semibold text-white/75">
-              <span className="text-accent">{students.length}</span> {academy.terminology.students.toLowerCase()} entrenan aquí
+              <span className="text-accent">{students.length}</span> {academy.terminology.students.toLowerCase()} entrenan aquí ·{' '}
+              <Link to="/profesor" className="text-white underline underline-offset-4 hover:text-accent">
+                con {profesorDe(academy.id).nombre} · {profesorDe(academy.id).roles[1]}
+              </Link>
             </p>
           </div>
           {!l.heroIsPoster && academy.logoMarkOnDark && (
@@ -776,24 +783,49 @@ function EditorialDisciplines() {
 
 function EditorialCoaches() {
   const { academy } = useApp()
+  const equipo = equipoDe(academy.id)
+  const p = profesorDe(academy.id)
+  if (equipo.length === 0) return null
+  const [jefe, ...resto] = equipo
   return (
-    <section className="py-20">
+    <section id="equipo" className="scroll-mt-20 py-20">
       <div className="mx-auto max-w-7xl px-4 md:px-8">
         <p className="eyebrow mb-2 text-primary">Equipo</p>
         <h2 className="display-lg mb-10 text-text">{academy.terminology.coach === 'Coach' ? 'Coaches' : 'Entrenadores'}</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {coaches.map((c) => (
-            <div key={c.id} className="group card-lift border border-border bg-surface" style={{ borderRadius: 'var(--a-radius)' }}>
-              <div className="aspect-square overflow-hidden" style={{ borderRadius: 'var(--a-radius) var(--a-radius) 0 0' }}>
-                <img src={c.photo} alt={c.name} loading="lazy" className="h-full w-full object-cover grayscale transition-all duration-500 group-hover:grayscale-0" />
-              </div>
-              <div className="p-4">
-                <div className="display-sm text-text">{c.name}</div>
-                <div className="text-sm font-semibold text-primary">{c.specialty}</div>
-                <div className="mt-1 caption text-muted">{c.experience}</div>
-              </div>
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <Link
+            to="/profesor"
+            className="group grid overflow-hidden border border-border bg-surface sm:grid-cols-2"
+            style={{ borderRadius: 'var(--a-radius)' }}
+          >
+            <img src={jefe.foto} alt={jefe.nombre} className="aspect-[4/5] h-full w-full object-cover sm:aspect-auto" style={{ objectPosition: p.fotoPos }} />
+            <div className="flex flex-col justify-center p-6">
+              <span className="eyebrow text-primary">Head coach</span>
+              <div className="display-md mt-2 text-text">{jefe.nombre}</div>
+              <ul className="mt-3 space-y-1 text-[15px] text-ink-700">
+                {p.roles.map((r) => (
+                  <li key={r}>{r}</li>
+                ))}
+              </ul>
+              <div className="mt-2 text-sm font-semibold text-muted">{jefe.clases}</div>
+              <span className="mt-5 inline-flex min-h-11 items-center gap-1.5 font-bold text-primary group-hover:underline">
+                Conoce a {p.corto} <ArrowRight size={16} />
+              </span>
             </div>
-          ))}
+          </Link>
+          <ul className="grid content-start gap-3">
+            {resto.map((m) => (
+              <li key={m.nombre} className="flex items-center gap-4 border border-border bg-surface p-4" style={{ borderRadius: 'var(--a-radius)' }}>
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center bg-brand-800 font-display text-lg font-bold text-white" style={{ borderRadius: 999 }} aria-hidden>
+                  {m.nombre.split(' ').slice(0, 2).map((x) => x[0]).join('')}
+                </span>
+                <div className="min-w-0">
+                  <div className="display-sm text-text">{m.nombre}</div>
+                  <div className="text-sm text-muted">{m.clases}</div>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
@@ -819,7 +851,7 @@ function EditorialSchedule() {
                   <li key={i} className="flex items-baseline justify-between gap-3 border-b border-border/60 pb-2 text-sm last:border-0">
                     <span className="font-mono text-xs font-semibold text-primary">{c.time}</span>
                     <span className="flex-1 font-medium text-text">{c.discipline}</span>
-                    <span className="caption text-muted">{c.coach}</span>
+                    <span className="caption text-muted">{coachDe(academy.id, c.coach)}</span>
                   </li>
                 ))}
               </ul>

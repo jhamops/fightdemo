@@ -166,7 +166,7 @@ function UserMenu() {
         </button>
       )}
       <div className="hidden text-right sm:block">
-        <div className="text-sm font-semibold text-text">{academy.id === 'sparta' ? 'Omar Salazar' : 'Recepción'}</div>
+        <div className="text-sm font-semibold text-text">{academy.id === 'sparta' ? 'Omar Salazar' : 'Farid Buendía'}</div>
         <div className="text-xs text-muted">Administrador</div>
       </div>
       <button

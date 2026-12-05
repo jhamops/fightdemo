@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { CalendarDays, FileText, LogOut, Smartphone, Volume2 } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { CalendarDays, ChevronRight, FileText, LogOut, Smartphone, Volume2 } from 'lucide-react'
 import { useApp } from '../context/AppContext'
 import { useDemo } from '../context/DemoStore'
 import { clasesDelDia } from '../data/seed'
+import { coachDe, profesorDe } from '../data/profesores'
 import {
   asistenciasDe,
   clasesDelPeriodo,
@@ -180,6 +181,17 @@ export default function StudentHome() {
           )}
         </Card>
 
+        {/* Su profesor: un toque a la presentación */}
+        <Link to="/profesor" className="flex items-center gap-4 border border-border bg-surface p-4" style={{ borderRadius: 'var(--a-radius)' }}>
+          <img src={profesorDe(academy.id).foto} alt="" className="h-16 w-16 shrink-0 object-cover" style={{ borderRadius: 999, objectPosition: profesorDe(academy.id).fotoPos }} />
+          <div className="min-w-0 flex-1">
+            <div className="text-xs font-bold tracking-widest text-muted uppercase">Tu {academy.terminology.coach.toLowerCase()} principal</div>
+            <div className="font-display text-lg font-bold text-text">{profesorDe(academy.id).nombre}</div>
+            <div className="text-sm text-muted">{profesorDe(academy.id).roles[1]}</div>
+          </div>
+          <ChevronRight size={20} className="shrink-0 text-muted" />
+        </Link>
+
         {/* Reservar */}
         <Card className="p-5">
           <span className="text-xs font-bold tracking-widest text-muted uppercase">Reservar clase</span>
@@ -195,7 +207,7 @@ export default function StudentHome() {
                       {c.d === 0 ? 'Hoy' : 'Mañana'} {c.hora} · {c.disciplina}
                     </div>
                     <div className="text-sm text-muted">
-                      {c.coach} · quedan {Math.max(0, c.aforo - c.reservas)} cupos
+                      {coachDe(academy.id, c.coach)} · quedan {Math.max(0, c.aforo - c.reservas)} cupos
                     </div>
                   </div>
                   <button

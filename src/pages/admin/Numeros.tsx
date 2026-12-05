@@ -2,6 +2,8 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useDemo } from '../../context/DemoStore'
 import { HORARIO } from '../../data/seed'
+import { useApp } from '../../context/AppContext'
+import { coachDe } from '../../data/profesores'
 import {
   COACH_PAGO_POR_CLASE,
   diasHasta,
@@ -22,6 +24,7 @@ import { COLOR_MEDIO } from './Dashboard'
  */
 export default function Numeros() {
   const { e, ahora } = useDemo()
+  const { academy } = useApp()
   const [cual, setCual] = useState<'este' | 'pasado'>('este')
 
   const ini = new Date(ahora.getFullYear(), ahora.getMonth() - (cual === 'pasado' ? 1 : 0), 1)
@@ -45,7 +48,10 @@ export default function Numeros() {
   const clasesPorCoach = new Map<string, number>()
   for (let d = 0; d < diasCorridos; d++) {
     const f = new Date(sumarDias(ini, d))
-    for (const c of HORARIO[indiceDelDia(f)] ?? []) clasesPorCoach.set(c.coach, (clasesPorCoach.get(c.coach) ?? 0) + 1)
+    for (const c of HORARIO[indiceDelDia(f)] ?? []) {
+      const n = coachDe(academy.id, c.coach)
+      clasesPorCoach.set(n, (clasesPorCoach.get(n) ?? 0) + 1)
+    }
   }
   const coaches = [...clasesPorCoach.entries()].map(([n, k]) => ({ n, k, t: k * COACH_PAGO_POR_CLASE }))
   const totalCoaches = coaches.reduce((t, c) => t + c.t, 0)

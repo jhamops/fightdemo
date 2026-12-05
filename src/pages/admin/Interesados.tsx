@@ -5,6 +5,7 @@ import { CalendarPlus, Check, Plus, UserCheck, X } from 'lucide-react'
 import { useApp } from '../../context/AppContext'
 import { useDemo } from '../../context/DemoStore'
 import { clasesDelDia } from '../../data/seed'
+import { coachDe } from '../../data/profesores'
 import { textoParaInteresado } from '../../data/mensajes'
 import { diaLocal, diasHasta, fechaCorta, haceCuanto, MOTIVOS_PERDIDO, ORIGENES, primerNombre, sumarDias, type Etapa, type Interesado, type Origen } from '../../data/domain'
 import { BotonWhatsApp, Button, Card, Chips, Field, inputCls, Modal, PageTitle } from '../../components/ui'
@@ -260,6 +261,7 @@ function NuevoInteresado({ open, onClose }: { open: boolean; onClose: () => void
 
 function Agendar({ l, onClose }: { l: Interesado; onClose: () => void }) {
   const { ahora, moverInteresado } = useDemo()
+  const { academy } = useApp()
   const dias = Array.from({ length: 7 }, (_, i) => new Date(sumarDias(ahora, i))).filter((d) => clasesDelDia(d).length > 0)
   const [dia, setDia] = useState(0)
   const d = dias[dia]
@@ -287,7 +289,7 @@ function Agendar({ l, onClose }: { l: Interesado; onClose: () => void }) {
             >
               <span className="font-mono font-bold text-primary">{c.hora}</span>
               <span className="flex-1 text-text">{c.disciplina}</span>
-              <span className="text-sm text-muted">{c.coach}</span>
+              <span className="text-sm text-muted">{coachDe(academy.id, c.coach)}</span>
             </button>
           ))}
           {clases.length === 0 && <p className="text-muted">Ese día no hay clase de {l.disciplina}.</p>}

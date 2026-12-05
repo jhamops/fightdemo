@@ -5,6 +5,7 @@ import { DemoStoreProvider } from './context/DemoStore'
 import AppShell from './components/AppShell'
 import Landing from './pages/Landing'
 import ElegirAcademia from './pages/ElegirAcademia'
+import Profesor from './pages/Profesor'
 import Login from './pages/Login'
 import Dashboard from './pages/admin/Dashboard'
 import Recepcion from './pages/admin/Recepcion'
@@ -47,6 +48,14 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Portada />} />
+            <Route
+              path="/profesor"
+              element={
+                <ConAcademia>
+                  <Profesor />
+                </ConAcademia>
+              }
+            />
             <Route
               path="/login"
               element={

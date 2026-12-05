@@ -82,7 +82,7 @@ export const coaches: Coach[] = [
     name: 'Omar "Pecho" Salazar',
     specialty: 'Kickboxing · Head Coach',
     disciplines: ['Muay Thai', 'MMA'],
-    experience: 'Bicampeón sudamericano de kickboxing',
+    experience: 'Bicampeón sudamericano de kickboxing (WAKO 2019 y Cusco 2025) · campeón nacional 60 kg · cirujano dentista',
     photo: '/RESILIENCE.jpeg',
   },
   {

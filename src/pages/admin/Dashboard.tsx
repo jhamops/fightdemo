@@ -4,6 +4,7 @@ import { ArrowRight, Banknote, Bot, CalendarClock, MessageCircle, PackageX, Scan
 import { useApp } from '../../context/AppContext'
 import { useDemo } from '../../context/DemoStore'
 import { clasesDelDia } from '../../data/seed'
+import { coachDe } from '../../data/profesores'
 import { pendientesDeHoy, type Pendiente } from '../../data/mensajes'
 import { diaLocal, diasHasta, esHoy, estadoDe, MEDIOS, planDe, soles, type Medio } from '../../data/domain'
 import { BotonWhatsApp, Card, PorQue } from '../../components/ui'
@@ -72,7 +73,7 @@ export default function Dashboard() {
         <p className="text-xs font-bold tracking-[0.2em] text-primary uppercase">{ahora.toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         <h1 className="display-lg mt-1 text-text">
           {saludo}
-          {academy.id === 'sparta' ? ', Omar' : ''}.
+          {academy.id === 'sparta' ? ', Omar' : ', Farid'}.
         </h1>
         <PorQue>el dueño también es coach: abre y ve qué entró, quién debe y qué hacer hoy, sin acordarse de nada.</PorQue>
       </div>
@@ -153,7 +154,7 @@ export default function Dashboard() {
                       <div className="min-w-0 flex-1">
                         <div className="font-semibold text-text">{c.disciplina}</div>
                         <div className="text-sm text-muted">
-                          {academy.terminology.coach} {c.coach}
+                          {academy.terminology.coach} {coachDe(academy.id, c.coach)}
                         </div>
                       </div>
                       <div className="text-right text-sm">

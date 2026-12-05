@@ -51,7 +51,7 @@ export const sparta: AcademyConfig = {
     tagline: 'Técnica limpia. Método. Carácter.',
     heroTitle: ['PRECISIÓN', 'DE CAMPEÓN'],
     founderNote:
-      'Fundado por Omar "Pecho" Salazar, bicampeón sudamericano de kickboxing. Forjado en Huancayo, a 3,500 m s. n. m.',
+      'Fundado por Omar "Pecho" Salazar, cirujano dentista y bicampeón sudamericano de kickboxing. Forjado en Huancayo, a 3,500 m s. n. m.',
     ctaPrimary: 'EMPIEZA A ENTRENAR',
     ctaSecondary: 'VER HORARIOS',
     disciplinesTitle: 'Disciplinas',
@@ -135,7 +135,7 @@ export const bulls: AcademyConfig = {
     ],
     ctaTitle: 'Tu primera clase es gratis',
     ctaSubtitle: 'Escríbenos y separa tu clase de prueba esta misma semana. Sin compromiso.',
-    address: 'Huancayo, Junín',
+    address: 'Jr. Piura 940, Huancayo',
     whatsapp: '+51 912 345 678',
     instagram: 'Bulls Fight Club en Facebook',
     footerHours: 'Lun – Sáb · 7:00 AM – 9:30 PM',

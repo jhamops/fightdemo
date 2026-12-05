@@ -10,6 +10,7 @@
  */
 import type { AcademyConfig } from '../config/types'
 import { HORARIO } from './horario'
+import { coachesEnTexto } from './profesores'
 import {
   diaLocal,
   diasHasta,
@@ -290,9 +291,10 @@ export function pintar(texto: string, a: AcademyConfig) {
     .replaceAll('{direccion}', a.landing.address)
     .replaceAll('{academia}', a.name)
     .replaceAll('{coach}', a.terminology.coach.toLowerCase())
+    .replace(/[\s\S]*/, (t) => coachesEnTexto(a.id, t))
 }
 
-export const duenoDe = (a: AcademyConfig) => (a.id === 'sparta' ? 'Omar' : 'la recepción')
+export const duenoDe = (a: AcademyConfig) => (a.id === 'sparta' ? 'Omar' : 'Farid')
 
 // ---- conversaciones de anoche y de esta mañana (para que la demo arranque con historia) ----
 

@@ -1,6 +1,7 @@
 import { useApp } from '../../context/AppContext'
 import { useDemo } from '../../context/DemoStore'
 import { HORARIO } from '../../data/seed'
+import { coachDe } from '../../data/profesores'
 import { COACH_PAGO_POR_CLASE, DIAS_SEMANA, diaLocal, indiceDelDia, soles, sumarDias } from '../../data/domain'
 import { Card, PageTitle } from '../../components/ui'
 
@@ -13,7 +14,10 @@ export default function Schedule() {
   const hoy = indiceDelDia(ahora)
   const lunes = sumarDias(ahora, -hoy)
   const porCoach = new Map<string, number>()
-  HORARIO.flat().forEach((c) => porCoach.set(c.coach, (porCoach.get(c.coach) ?? 0) + 1))
+  HORARIO.flat().forEach((c) => {
+    const n = coachDe(academy.id, c.coach)
+    porCoach.set(n, (porCoach.get(n) ?? 0) + 1)
+  })
 
   return (
     <div className="anim-fade-up space-y-6">
@@ -43,7 +47,7 @@ export default function Schedule() {
                       </div>
                       <div className="mt-0.5 font-semibold text-text">{c.disciplina}</div>
                       <div className="text-sm text-muted">
-                        {academy.terminology.coach} {c.coach}
+                        {academy.terminology.coach} {coachDe(academy.id, c.coach)}
                       </div>
                       {conReservas && (
                         <div className="mt-2 h-1.5 w-full overflow-hidden bg-bg" style={{ borderRadius: 99 }}>
